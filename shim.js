@@ -128,7 +128,7 @@
   window.claude = {
     use: function (name) {
       return boot.then(function () {
-        if (!me.id) { showLogin(me); }
+        if (!me.id || /^#nulstil=/.test(location.hash)) { showLogin(me); }
         if (name === "user") return userApi;
         if (name === "db") return dbApi;
         if (name === "assets") return me.id ? assetsApi : null;
@@ -162,26 +162,41 @@
         '<label for="fl-e">E-mail</label><input id="fl-e" type="email" autocomplete="email" inputmode="email">' +
         '<label for="fl-p">Adgangskode</label><input id="fl-p" type="password" autocomplete="current-password">' +
         '<div id="fl-iw" hidden><label for="fl-i">Invitationskode</label><input id="fl-i" autocomplete="off"></div>' +
-        '<div class="fl-err" id="fl-er" role="alert" aria-live="polite"></div><button class="fl-go" id="fl-b" type="submit">Log ind</button></form>' +
+        '<div class="fl-err" id="fl-er" role="alert" aria-live="polite"></div><button class="fl-go" id="fl-b" type="submit">Log ind</button><p style="text-align:center;margin:14px 0 0"><a href="#" id="fl-fg" style="color:#0E6F8F;font-weight:600">Glemt adgangskode?</a></p></form>' +
         '<p class="fl-note" id="fl-no" hidden>Adgangskoden skal være mindst 10 tegn. Dine bidrag er synlige for andre medlemmer. Du kan til enhver tid slette din konto.</p></div>';
       document.body.appendChild(w);
       var mode = "login", $ = function (i) { return document.getElementById(i); };
       function setMode(m) {
-        mode = m; var reg = m === "register";
-        $("fl-t1").setAttribute("aria-selected", String(!reg)); $("fl-t2").setAttribute("aria-selected", String(reg));
+        mode = m; var reg = m === "register", fg = m === "forgot", rs = m === "reset", lg = m === "login";
+        $("fl-t1").setAttribute("aria-selected", String(lg || fg || rs)); $("fl-t2").setAttribute("aria-selected", String(reg));
         $("fl-nw").hidden = !reg; $("fl-iw").hidden = !(reg && info && info.invite); $("fl-no").hidden = !reg;
-        $("fl-b").textContent = reg ? "Opret konto" : "Log ind"; $("fl-p").autocomplete = reg ? "new-password" : "current-password"; $("fl-er").textContent = "";
+        $("fl-e").parentNode === $("fl-f") && ($("fl-e").previousElementSibling.hidden = $("fl-e").hidden = rs);
+        $("fl-p").previousElementSibling.hidden = $("fl-p").hidden = fg;
+        $("fl-p").previousElementSibling.textContent = rs ? "Ny adgangskode (mindst 10 tegn)" : "Adgangskode";
+        $("fl-fg").parentNode.hidden = !lg;
+        $("fl-b").textContent = reg ? "Opret konto" : fg ? "Send link til nulstilling" : rs ? "Gem ny adgangskode" : "Log ind";
+        $("fl-p").autocomplete = (reg || rs) ? "new-password" : "current-password"; $("fl-er").textContent = "";
+        $("fl-h").textContent = fg ? "Glemt adgangskode" : rs ? "Vælg ny adgangskode" : "Velkommen til Flokka";
       }
+      $("fl-fg").onclick = function (e) { e.preventDefault(); setMode("forgot"); };
       $("fl-t1").onclick = function () { setMode("login"); }; $("fl-t2").onclick = function () { setMode("register"); };
       $("fl-f").onsubmit = function (e) {
-        e.preventDefault(); $("fl-er").textContent = ""; $("fl-b").disabled = true;
-        var body = { email: $("fl-e").value, password: $("fl-p").value };
+        e.preventDefault(); $("fl-er").style.color = ""; $("fl-er").textContent = ""; $("fl-b").disabled = true;
+        var body = { email: $("fl-e").value, password: $("fl-p").value }, tm = (location.hash.match(/^#nulstil=([a-f0-9]+)/) || [])[1];
         if (mode === "register") { body.name = $("fl-n").value; body.invite = $("fl-i").value; }
+        if (mode === "reset") body = { token: tm || "", password: $("fl-p").value };
+        if (mode === "forgot") body = { email: $("fl-e").value };
         fetch(API + "?a=" + mode, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Flokka": "1" }, body: JSON.stringify(body) })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-          .then(function (x) { if (x.ok) location.reload(); else { $("fl-er").textContent = (x.j && x.j.error) || "Noget gik galt."; $("fl-b").disabled = false; } })
+          .then(function (x) {
+            if (!x.ok) { $("fl-er").textContent = (x.j && x.j.error) || "Noget gik galt."; $("fl-b").disabled = false; return; }
+            if (mode === "forgot") { $("fl-er").style.color = "#0B5D3B"; $("fl-er").textContent = "Hvis e-mailen findes hos os, er der sendt et link. Tjek også uønsket post."; $("fl-b").disabled = false; return; }
+            if (mode === "reset") { history.replaceState(null, "", location.pathname + location.search); $("fl-b").disabled = false; setMode("login"); $("fl-er").style.color = "#0B5D3B"; $("fl-er").textContent = "Adgangskoden er ændret. Log ind med den nye."; $("fl-p").value = ""; return; }
+            location.reload();
+          })
           .catch(function () { $("fl-er").textContent = "Kunne ikke kontakte serveren."; $("fl-b").disabled = false; });
       };
+      if (/^#nulstil=/.test(location.hash)) setMode("reset");
       setTimeout(function () { $("fl-e").focus(); }, 50);
     }
     if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);

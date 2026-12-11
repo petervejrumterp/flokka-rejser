@@ -19,7 +19,7 @@ PHP 8.0+ med udvidelserne pdo_sqlite og gd. Apache (cHosting har begge dele som 
 Tag jævnlig backup af `data_dir` (databasen `flokka.sqlite` og mappen `uploads`).
 
 ## Kendte begrænsninger
-- Ingen e-mailbekræftelse og ingen "glemt adgangskode" (kun nulstilling via admin.php).
+- Ingen e-mailbekræftelse ved oprettelse. "Glemt adgangskode" sender et link via PHP's `mail()`. Sæt `base_url` og `mail_from` i `config.php` på serveren. Kan mailen ikke sendes, står linket i `data/mail.log`. Du kan også nulstille via admin.php.
 - Beskeder er ikke krypteret i databasen.
 - Skrifttyper hentes fra Google Fonts. Af hensyn til GDPR bør de lægges på egen server.
 - Opdatering sker via polling (hvert 3. sekund), ikke ægte realtid.

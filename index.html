@@ -487,7 +487,13 @@ button.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);c
   .fgrid{grid-template-columns:repeat(2,1fr)}
   .ftile{min-height:140px}
 }
-@media(min-width:768px){.ico.tsb{display:none}}
+@media(min-width:1440px){.ico.tsb{display:none}}
+.tnav{min-width:0}.tnav a{white-space:nowrap}
+@media(min-width:768px) and (max-width:1439px){
+  .search{display:none;position:absolute;right:20px;top:64px;z-index:40;width:min(360px,calc(100% - 40px))}
+  .top.s-open .search{display:flex}
+  .top.s-open .search input,.search input,.search input:focus{width:100%;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px -14px rgba(22,35,46,.35)}
+}
 .umenu.mobonly{display:none}@media(max-width:980px){.umenu.mobonly{display:block}}
 .hero{min-height:380px;padding-bottom:clamp(120px,14vw,150px)}
 .top .btn{white-space:nowrap}

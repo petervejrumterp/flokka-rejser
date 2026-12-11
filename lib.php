@@ -36,6 +36,7 @@ function pdo(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS docs(
         coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, rev INTEGER NOT NULL,
         PRIMARY KEY(coll,id))');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS resets(hash TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER NOT NULL)');
     $pdo->exec('INSERT OR IGNORE INTO meta(k,v) VALUES("rev",1)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS msg_reads(user TEXT NOT NULL, day TEXT NOT NULL, mid TEXT NOT NULL, PRIMARY KEY(user,day,mid))');

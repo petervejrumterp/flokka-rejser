@@ -67,6 +67,53 @@ try {
             out(me_payload(current_user()));
         }
 
+        case 'forgot': {
+            if ($method !== 'POST') fail('POST kræves', 405);
+            $b = body();
+            $email = strtolower(trim((string)($b['email'] ?? '')));
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Skriv en gyldig e-mailadresse.');
+            if (!rate_check('forgot', client_ip(), 6, 3600) || !rate_check('forgot', $email, 3, 3600)) fail('For mange forsøg. Prøv igen om lidt.', 429);
+            rate_hit('forgot', client_ip()); rate_hit('forgot', $email);
+            $st = pdo()->prepare('SELECT id,banned FROM users WHERE email=?');
+            $st->execute([$email]);
+            $r = $st->fetch();
+            if ($r && !(int)$r['banned']) {
+                $tok = bin2hex(random_bytes(24));
+                pdo()->prepare('DELETE FROM resets WHERE user=? OR exp<?')->execute([$r['id'], time()]);
+                pdo()->prepare('INSERT INTO resets(hash,user,exp) VALUES(?,?,?)')->execute([hash('sha256', $tok), $r['id'], time() + 3600]);
+                $base = rtrim((string)cfg('base_url', ''), '/');
+                if ($base === '') {
+                    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                    $base = ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+                }
+                $link = $base . '/index.html#nulstil=' . $tok;
+                $host = preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+                $from = (string)cfg('mail_from', '') ?: 'Flokka <noreply@' . $host . '>';
+                $msg = "Hej\r\n\r\nDu har bedt om at nulstille din adgangskode til Flokka.\r\nKlik på linket herunder inden for en time for at vælge en ny:\r\n\r\n" . $link . "\r\n\r\nHar du ikke bedt om det, kan du ignorere denne mail. Din adgangskode er uændret.\r\n\r\nFlokka";
+                $ok = @mail($email, '=?UTF-8?B?' . base64_encode('Nulstil din adgangskode til Flokka') . '?=', $msg,
+                    "From: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0");
+                if (cfg('debug', false) || !$ok) @file_put_contents(cfg('data_dir') . '/mail.log', date('c') . " " . ($ok ? 'sendt' : 'MAIL FEJLEDE') . " til $email: $link\n", FILE_APPEND);
+            }
+            out(['ok' => true]);
+        }
+
+        case 'reset': {
+            if ($method !== 'POST') fail('POST kræves', 405);
+            $b = body();
+            $tok = (string)($b['token'] ?? '');
+            $pass = (string)($b['password'] ?? '');
+            if (strlen($pass) < 10) fail('Adgangskoden skal være mindst 10 tegn.');
+            if (!rate_check('reset', client_ip(), 10, 3600)) fail('For mange forsøg. Prøv igen om lidt.', 429);
+            rate_hit('reset', client_ip());
+            $st = pdo()->prepare('SELECT user FROM resets WHERE hash=? AND exp>=?');
+            $st->execute([hash('sha256', $tok), time()]);
+            $r = $st->fetch();
+            if (!$r) fail('Linket er udløbet eller allerede brugt. Bed om et nyt.', 400);
+            pdo()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash($pass, PASSWORD_DEFAULT), $r['user']]);
+            pdo()->prepare('DELETE FROM resets WHERE user=?')->execute([$r['user']]);
+            out(['ok' => true]);
+        }
+
         case 'logout':
             start_session(); $_SESSION = []; session_destroy();
             out(['ok' => true]);

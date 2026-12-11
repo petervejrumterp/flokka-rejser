@@ -20,6 +20,11 @@ return [
     'free_send' => 2,
     'free_read' => 2,
 
+    // Glemt adgangskode: afsender og adresse i mailen. Tom base_url = udledes af domænet.
+    // Sæt base_url (fx 'https://rejser.enverdenaf.dk/flokka') på den rigtige server.
+    'mail_from' => '',
+    'base_url' => '',
+
     // Vis tekniske fejlbeskeder i browseren. Brug kun under opsætning/test.
     'debug' => true,
 
