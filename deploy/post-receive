@@ -1,0 +1,7 @@
+#!/bin/sh
+# Lægges i <bare-repo>/hooks/post-receive på serveren og gøres kørbar (chmod +x).
+# Rediger WEBROOT til mappen, siden skal ligge i. config.php og data/ røres ikke.
+WEBROOT="$HOME/rejser.enverdenaf.dk/flokka"
+mkdir -p "$WEBROOT"
+git --work-tree="$WEBROOT" --git-dir="$PWD" checkout -f main
+echo "Flokka udrullet til $WEBROOT"

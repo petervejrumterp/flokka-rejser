@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flokka</title>
+<script src="shim.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idé: en rejse-hub. Venstre navigation i grupper, midterkolonne med strøm/forum, højre kontekst. Mørk teal + varm koral, bløde runde former. */
+:root{
+  --ink:#12201F; --teal:#0F6B63; --teal-d:#0B4F49; --night:#0A2F2C; --mint:#DDF1EC; --mint2:#EEF8F5;
+  --coral:#C73E1D; --coral-soft:#FFE9E2; --sun:#F5B83D; --bg:#F3F6F5; --surface:#FFFFFF; --muted:#4F6360; --line:#DCE5E2; --error:#B42318; --ok:#1B6B3A;
+  --display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --shadow:0 1px 2px rgba(10,47,44,.06),0 10px 28px -14px rgba(10,47,44,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.4vw,40px);font-weight:800}
+h2{font-size:clamp(22px,3vw,27px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 12px}
+a{color:var(--teal)}
+a:hover{color:var(--teal-d)}
+:focus-visible{outline:3px solid #0B57D0;outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:#fff;padding:10px 14px;border-radius:10px;z-index:100}
+.skip:focus{top:8px}
+.muted{color:var(--muted)} .small{font-size:14px}
+button,.btn{font:600 16px/1 var(--font);min-height:46px;min-width:46px;padding:0 22px;border-radius:999px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,transform .05s}
+button:hover,.btn:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+button:active{transform:translateY(1px)}
+button.sec,.btn.sec{background:#fff;color:var(--teal-d);border-color:var(--line)}
+button.sec:hover,.btn.sec:hover{background:var(--mint2);border-color:var(--teal);color:var(--teal-d)}
+button.coral,.btn.coral{background:var(--coral);border-color:var(--coral)}
+button.coral:hover,.btn.coral:hover{background:#A33017;border-color:#A33017}
+button.txt{background:none;border-color:transparent;color:var(--teal-d);padding:0 12px;min-height:44px}
+button.txt:hover{background:var(--mint2)}
+button.danger{background:#fff;color:var(--error);border-color:var(--error)}
+button.danger:hover{background:#FDECEA;color:var(--error)}
+button.on{background:var(--mint);color:var(--teal-d);border-color:var(--teal)}
+button:disabled{opacity:.55;cursor:not-allowed}
+label{display:block;font-weight:600;margin:0 0 4px}
+.hint{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:400}
+input,select,textarea{font:400 17px/1.4 var(--font);width:100%;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{min-height:110px;resize:vertical}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--teal)}
+.field{margin-bottom:16px}
+.field.err input,.field.err textarea,.field.err select{border-color:var(--error)}
+.errtxt{color:var(--error);font-size:14px;margin-top:4px;display:flex;gap:6px}
+.errtxt::before{content:"Fejl:";font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.nw{flex-wrap:nowrap}
+.row>.grow{flex:1;min-width:170px}
+.between{justify-content:space-between}
+
+/* skal */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+.logo{font-family:var(--display);font-weight:800;font-size:26px;color:var(--night);text-decoration:none;letter-spacing:-.03em;display:flex;align-items:center;gap:9px;min-height:46px}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#1FA394);color:#fff;display:grid;place-items:center;font-style:normal;font-size:19px;transform:rotate(-6deg)}
+.search{flex:1;max-width:440px;display:flex;gap:8px}
+.search input{border-radius:999px;background:var(--bg);border-color:transparent;padding-left:18px}
+.search button{display:none}
+.top .spacer{flex:1}
+.badge{background:var(--coral);color:#fff;border-radius:99px;font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center}
+.shell{max-width:1320px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:232px minmax(0,1fr) 300px;gap:28px;align-items:start}
+.side{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
+.side h2{font:700 12px/1 var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 12px 6px}
+.side h2:first-child{margin-top:0}
+.side a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:500}
+.side a svg{width:22px;height:22px;flex:none;color:var(--teal)}
+.side a:hover{background:#fff}
+.side a[aria-current=page]{background:#fff;color:var(--teal-d);font-weight:700;box-shadow:var(--shadow)}
+.main{min-width:0;max-width:740px;width:100%}
+.aside{display:flex;flex-direction:column;gap:16px;min-width:0;position:sticky;top:84px}
+.bottom{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none;border-radius:18px}
+.card h3{margin-bottom:8px}
+.feed>*+*{margin-top:14px}
+
+/* strøm */
+.composer{display:flex;gap:14px;align-items:flex-start}
+.composer textarea{min-height:76px;border-radius:18px;background:var(--bg);border-color:transparent}
+.composer textarea:focus{background:#fff}
+.post{position:relative;padding:18px 20px}
+.post .meta{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.post .meta .who{line-height:1.25}
+.post .meta .who b{display:block}
+.post .meta .tag{margin-left:auto}
+.post h3{margin:6px 0 6px;font-size:21px}
+.post h3 a,.post .upd a{color:var(--ink);text-decoration:none}
+.post h3 a::after,.post .upd a::after{content:"";position:absolute;inset:0;border-radius:22px}
+.post .upd{font-size:19px;line-height:1.5;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.post:hover{border-color:#B6CBC6}
+.post .actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.post .actions button,.post .actions a{position:relative;z-index:2;min-height:44px}
+.post .why{font-size:13px;color:var(--muted);margin-top:6px}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:99px;background:var(--mint);color:var(--teal-d);font-size:14px;font-weight:600;text-decoration:none;border:0;position:relative;z-index:2;white-space:nowrap}
+.chip.warm{background:var(--coral-soft);color:#8A2B12}
+.chip.plain{background:#EDF1F0;color:var(--muted)}
+.chip.ok{background:#DFF3E6;color:var(--ok)}
+.chip.sun{background:#FFF1CC;color:#6B4A00}
+.chip button{all:unset;cursor:pointer;margin-left:6px;min-width:24px;min-height:24px;display:grid;place-items:center}
+button.chip{min-height:44px;font:600 15px var(--font);border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 16px}
+button.chip:hover{background:var(--mint2);color:var(--ink)}
+button.chip[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.av{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:17px;flex:none;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.av.s{width:34px;height:34px;font-size:14px}
+.av.l{width:72px;height:72px;font-size:30px}
+
+/* hero og værdi */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,#1FA394 0%,var(--teal) 38%,var(--night) 100%);color:#fff;border-radius:28px;padding:34px 32px;margin-bottom:20px}
+.hero .eyebrow{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#FFE3A3;margin-bottom:12px;position:relative}
+.hero h1{margin-bottom:10px;max-width:16ch}
+.pledge{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pledge li{display:flex;gap:12px;align-items:flex-start}
+.pledge li i{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--teal-d);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;margin-top:1px}
+.hero p{color:#D6EEE9;max-width:42ch;font-size:18px;position:relative}
+.hero svg.route{position:absolute;right:-10px;bottom:-14px;width:240px;opacity:.55;pointer-events:none}
+.hero .btn.sec,.hero button.sec{background:#fff;color:var(--night);border-color:#fff}
+.hero .btn.sec:hover,.hero button.sec:hover{background:var(--mint)}
+.hero .btn.coral{border-color:var(--coral)}
+.props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.prop .n{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:800;font-size:18px;margin-bottom:10px}
+.prop h3{font-size:18px;margin-bottom:6px}
+.prop p{font-size:15px;color:var(--muted);margin:0}
+.vs{width:100%;border-collapse:collapse;font-size:15px}
+.vs th,.vs td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.vs th{font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em;border-top:0}
+.vs td:first-child{font-weight:600}
+.vs td:nth-child(2){color:var(--teal-d);font-weight:600}
+.vs td:nth-child(3){color:var(--muted)}
+.tripcard{background:linear-gradient(135deg,var(--night),var(--teal));color:#fff;border:0}
+.tripcard h2,.tripcard h3{color:#fff}
+.tripcard .chip{background:rgba(255,255,255,.18);color:#fff}
+.tripcard a{color:#fff}
+.tripcard .btn.sec,.tripcard button.sec{background:#fff;color:var(--night);border-color:#fff}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:center;min-height:44px}
+.steps li i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;flex:none}
+.steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li.done span{color:var(--muted);text-decoration:line-through}
+
+/* forum */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.topic{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;min-height:52px}
+.topic:hover{border-color:var(--teal);background:var(--mint2)}
+.topic[aria-current=page]{background:var(--night);border-color:var(--night);color:#fff}
+.topic i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:13px;flex:none}
+.topic small{margin-left:auto;font-weight:500;opacity:.75}
+.threads{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.thread{display:flex;gap:16px;padding:16px 18px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);align-items:flex-start}
+.thread:first-child{border-top:0}
+.thread:hover{background:var(--mint2)}
+.thread .cnt{min-width:54px;text-align:center;border-radius:14px;background:var(--bg);padding:6px 4px;line-height:1.1;flex:none}
+.thread .cnt b{display:block;font-size:20px;font-family:var(--display)}
+.thread .cnt span{font-size:12px;color:var(--muted)}
+.thread .cnt.un{background:var(--coral-soft)}
+.thread h3{font-size:18px;margin:4px 0 2px}
+.thread .chips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* destinationer og pas */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.dtile{position:relative;overflow:hidden;border-radius:20px;padding:16px;min-height:112px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.dtile:hover{color:#fff;filter:brightness(1.08)}
+.dtile b{font-family:var(--display);font-size:20px;position:relative}
+.dtile span{font-size:14px;opacity:.92;position:relative}
+.dtile em{position:absolute;right:8px;top:-6px;font:800 62px/1 var(--display);opacity:.2;font-style:normal}
+.dtile.quiet{min-height:64px;background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.dtile.quiet:hover{color:var(--ink);background:var(--mint2);filter:none}
+.dtile.quiet em{display:none}
+.stamps{display:flex;flex-wrap:wrap;gap:14px}
+.stamp{width:92px;height:92px;border-radius:50%;border:3px double var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;font-weight:800;line-height:1.1;text-align:center;transform:rotate(var(--r));background:#fff}
+.stamp b{font:800 24px/1 var(--display)}
+.stamp span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;max-width:76px}
+.stamp:hover{filter:brightness(.9)}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs a{display:inline-flex;align-items:center;min-height:50px;padding:0 16px;white-space:nowrap;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a:hover{background:var(--mint2);color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--teal-d);border-bottom-color:var(--teal)}
+.tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;min-height:50px;padding:0 16px;white-space:nowrap}
+.tabs button:hover{background:var(--mint2);color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--teal-d);border-bottom-color:var(--teal)}
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:12px}
+.crumbs a{color:var(--muted)}
+.empty{text-align:center;padding:36px 18px;border:2px dashed var(--line);border-radius:22px;background:#fff}
+.empty p{max-width:46ch;margin:0 auto 14px;color:var(--muted)}
+.body-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.stops{list-style:none;margin:0;padding:0;counter-reset:s}
+.stops li{counter-increment:s;display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.stops li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.stops li:first-child{border-top:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:16px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.comment{padding:14px 0;border-top:1px solid var(--line)}
+.comment.reply{margin-left:28px;border-left:3px solid var(--mint);padding-left:14px}
+.comment.acc{background:var(--mint2);border-radius:16px;padding:14px;border:1px solid #BFDCD7}
+.step{display:flex;gap:8px;margin-bottom:16px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.step b{color:var(--teal-d)}
+.typegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:20px}
+.typegrid button{flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:16px;line-height:1.35;gap:4px;background:#fff;color:var(--ink);border-color:var(--line);border-radius:20px}
+.typegrid button:hover{border-color:var(--teal);background:var(--mint2);color:var(--ink)}
+.typegrid button b{color:var(--teal-d);font-size:18px;font-family:var(--display)}
+.typegrid button span{font-weight:400;font-size:15px;color:var(--muted)}
+.stop-ed{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#FBFCFB}
+.banner{padding:12px 16px;border-radius:16px;background:var(--coral-soft);color:#5A2A12;font-size:15px;margin-bottom:16px}
+.banner.info{background:var(--mint);color:var(--teal-d)}
+.sumerr{border:2px solid var(--error);border-radius:16px;padding:12px 16px;margin-bottom:16px;background:#FFF6F5}
+.sumerr ul{margin:6px 0 0;padding-left:20px}
+.convs{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:16px}
+.convlist a{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;text-decoration:none;color:var(--ink);border:1px solid transparent;min-height:48px}
+.convlist a[aria-current=page]{background:#fff;border-color:var(--line);box-shadow:var(--shadow)}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;padding:4px 2px 12px}
+.msg{max-width:80%;padding:9px 14px;border-radius:18px;background:#EDF1F0;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--mint)}
+.msg small{display:block;color:var(--muted);font-size:12px}
+.match{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.match:first-child{border-top:0}
+.match .grow{flex:1;min-width:180px}
+.modal{position:fixed;inset:0;background:rgba(10,30,28,.55);z-index:60;display:grid;place-items:center;padding:16px;overflow:auto}
+.modal>div{background:#fff;border-radius:24px;padding:26px;max-width:540px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.toasts{position:fixed;left:0;right:0;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:70;padding:0 16px}
+.toast{pointer-events:auto;background:var(--night);color:#fff;padding:12px 20px;border-radius:99px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.skel{height:110px;border-radius:22px;background:linear-gradient(90deg,#E8EEEC,#F5F8F7,#E8EEEC);background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}button{transition:none}}
+footer.foot2{max-width:1320px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px}
+
+@media (max-width:1099px){
+  .shell{grid-template-columns:210px minmax(0,1fr)}
+  .aside{grid-column:2;position:static}
+}
+@media (max-width:767px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:16px 16px 100px;gap:20px}
+  .side{display:none}
+  .aside{grid-column:1}
+  .top-in{padding:8px 16px;flex-wrap:wrap}
+  .search{order:5;flex-basis:100%;max-width:none}
+  .top .desk{display:none}
+  .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;position:relative}
+  .bottom a[aria-current=page]{color:var(--teal-d)}
+  .bottom svg{width:24px;height:24px}
+  .bottom .plus{color:#fff}
+  .bottom .plus span{display:grid;place-items:center;width:50px;height:38px;border-radius:16px;background:var(--coral)}
+  .convs{grid-template-columns:minmax(0,1fr)}
+  .toasts{bottom:88px}
+  .hero{padding:24px 20px;border-radius:24px}
+  .hero svg.route{width:180px;opacity:.5}
+  .props{grid-template-columns:1fr}
+  .composer .av{display:none}
+}
+.sug{position:fixed;z-index:99999;background:#fff;border:1px solid var(--line,#d5dde0);border-radius:14px;box-shadow:0 12px 32px rgba(10,40,50,.2);max-height:280px;overflow:auto;padding:6px}
+.sug div{padding:12px 14px;border-radius:10px;cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:16px}
+.sug div:hover,.sug div.on{background:var(--mint,#dff3ee)}
+.sug .none{color:#5b6b70;cursor:default}
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gal .ph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--mint)}
+.gal .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .ph .zoom{position:absolute;inset:0;background:transparent;border:0;padding:0;min-height:0;border-radius:0;cursor:zoom-in}
+.gal .ph .del{position:absolute;top:6px;right:6px;min-height:40px;padding:0 12px;background:#fff;color:var(--error,#b3261e);border:1px solid var(--line,#d5dde0)}
+.lockbox{text-align:center;padding:26px 18px;background:linear-gradient(135deg,var(--mint,#dff3ee),#fff)}
+.msg.locked{background:#f1f4f5;color:#4a5a5f;border:1px dashed var(--line,#c8d2d5)}
+table.vs td.y{font-weight:700;color:var(--teal-d,#0b5c55)}
+
+/* ===== v6: moderne og skarpt ===== */
+:root{--ink:#0E1512;--teal:#173F33;--teal-d:#0E2A22;--night:#0B1D17;--mint:#E3EBD8;--mint2:#F0F4E8;--moss:#5B733C;--coral:#D63A0F;--coral-soft:#FFE6DC;--sun:#F2B705;--bg:#F6F4EE;--line:#DDD8CB;--muted:#515D55;--shadow:none}
+body{background:var(--bg);letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.03em}
+h1{font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.04}
+h2{font-size:clamp(24px,3vw,30px);font-weight:800}
+a{color:var(--teal)}
+button,.btn{border-radius:11px;font-weight:700;letter-spacing:0;border-width:2px}
+button.sec,.btn.sec{background:transparent;border-color:var(--ink);color:var(--ink)}
+button.sec:hover,.btn.sec:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.coral,.btn.coral{background:var(--coral);border-color:var(--coral)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.txt{border-radius:10px}
+input,select,textarea{border-radius:10px;border-width:2px;border-color:#CFC9BA}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+.top{background:rgba(246,244,238,.92);border-bottom:2px solid var(--ink)}
+.logo{font-size:27px;color:var(--ink);letter-spacing:-.04em}
+.logo i{border-radius:9px;background:var(--ink);transform:none;position:relative;font-weight:800}
+.logo i::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--bg)}
+.search input{border-radius:11px;background:#fff;border-color:#CFC9BA}
+.badge{background:var(--coral);border-radius:7px}
+.side a{border-radius:10px;font-weight:600}
+.side a:hover{background:#fff}
+.side a[aria-current=page]{background:var(--ink);color:#fff;box-shadow:none}
+.side a[aria-current=page] svg{color:var(--sun)}
+.side a svg{color:var(--ink)}
+.side h2{letter-spacing:.12em}
+.card{border-radius:14px;border:1.5px solid var(--line);box-shadow:none;background:#fff}
+.card.flat{border-radius:12px}
+.post:hover{border-color:var(--ink)}
+.post h3 a::after,.post .upd a::after{border-radius:14px}
+.composer textarea{border-radius:10px;background:var(--bg)}
+.chip{border-radius:7px;font-weight:700;background:var(--mint);color:var(--teal-d);letter-spacing:.005em}
+.chip.warm{background:var(--coral-soft);color:#8A2B12}
+.chip.plain{background:#ECE8DC;color:#4A5249}
+.chip.sun{background:var(--sun);color:#2B2100}
+button.chip{border-radius:9px;background:#fff;border:2px solid var(--line)}
+button.chip:hover{background:#fff;border-color:var(--ink)}
+button.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.av{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.hero{border-radius:18px;padding:clamp(28px,5vw,52px);background:var(--night) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20700%20360'%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-opacity='.13'%20stroke-width='1.4'%3E%3Cellipse%20cx='460'%20cy='150'%20rx='40'%20ry='26'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='74'%20ry='47'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='108'%20ry='68'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='142'%20ry='89'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='176'%20ry='110'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='210'%20ry='131'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='244'%20ry='152'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='278'%20ry='173'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='312'%20ry='194'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='346'%20ry='215'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='380'%20ry='236'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='120'%20ry='70'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='180'%20ry='110'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='240'%20ry='150'%20transform='rotate(12%2090%20330)'/%3E%3C/g%3E%3C/svg%3E") right -40px bottom -40px/760px auto no-repeat;color:#fff;border:0;margin-bottom:22px}
+.hero::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sun)}
+.hero svg.route{display:none}
+.hero h1{max-width:15ch;font-size:clamp(38px,6vw,64px);margin-bottom:16px}
+.hero p{font-size:19px;color:#CFE0D6;max-width:46ch}
+.hero .eyebrow{color:var(--sun);font-size:13px;letter-spacing:.14em}
+.hero .btn.sec,.hero button.sec{background:transparent;color:#fff;border-color:#fff}
+.hero .btn.sec:hover,.hero button.sec:hover{background:#fff;color:var(--night)}
+.hero .btn.coral{border-color:var(--coral)}
+.prop{border-radius:14px;box-shadow:none;border:1.5px solid var(--line)}
+.prop .n{border-radius:9px;background:var(--ink)!important}
+.pledge li i{border-radius:8px;background:var(--ink);color:#fff}
+.topic{border-radius:11px;border-width:1.5px}
+.dtile,.ftile{border-radius:14px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--coral)}
+.banner{border-radius:10px}
+.msg{border-radius:12px}
+.bottom{border-top:2px solid var(--ink)}
+/* rejsetyper */
+.fstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 18px;scroll-snap-type:x proximity}
+.fstrip a{scroll-snap-align:start;flex:none;text-decoration:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:24px}
+.ftile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:16px;color:#fff;text-decoration:none;background:linear-gradient(160deg,var(--c1),var(--c2));border:0}
+.ftile::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20700%20360'%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-opacity='.13'%20stroke-width='1.4'%3E%3Cellipse%20cx='460'%20cy='150'%20rx='40'%20ry='26'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='74'%20ry='47'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='108'%20ry='68'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='142'%20ry='89'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='176'%20ry='110'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='210'%20ry='131'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='244'%20ry='152'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='278'%20ry='173'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='312'%20ry='194'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='346'%20ry='215'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='380'%20ry='236'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='120'%20ry='70'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='180'%20ry='110'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='240'%20ry='150'%20transform='rotate(12%2090%20330)'/%3E%3C/g%3E%3C/svg%3E") right -60px top -50px/520px auto no-repeat;opacity:.9}
+.ftile b{position:relative;font:800 22px/1.05 var(--display);letter-spacing:-.03em}
+.ftile span{position:relative;font-size:14px;opacity:.95;margin-top:6px;line-height:1.3}
+.ftile small{position:relative;margin-top:10px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.ftile:hover{color:#fff;filter:brightness(1.1)}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}
+.fchip i{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.fchip:hover{background:var(--ink);color:#fff}
+.fhead{position:relative;overflow:hidden;border-radius:18px;padding:clamp(24px,4vw,40px);color:#fff;background:linear-gradient(160deg,var(--c1),var(--c2));margin-bottom:20px}
+.fhead::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20700%20360'%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-opacity='.13'%20stroke-width='1.4'%3E%3Cellipse%20cx='460'%20cy='150'%20rx='40'%20ry='26'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='74'%20ry='47'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='108'%20ry='68'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='142'%20ry='89'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='176'%20ry='110'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='210'%20ry='131'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='244'%20ry='152'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='278'%20ry='173'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='312'%20ry='194'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='346'%20ry='215'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='460'%20cy='150'%20rx='380'%20ry='236'%20transform='rotate(-16%20460%20150)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='120'%20ry='70'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='180'%20ry='110'%20transform='rotate(12%2090%20330)'/%3E%3Cellipse%20cx='90'%20cy='330'%20rx='240'%20ry='150'%20transform='rotate(12%2090%20330)'/%3E%3C/g%3E%3C/svg%3E") right -60px bottom -60px/700px auto no-repeat}
+.fhead>*{position:relative}
+.fhead h1{margin-bottom:6px}
+.fhead p{color:#fff;opacity:.92;max-width:46ch}
+.fhead .btn,.fhead button{border-color:#fff}
+.fhead .coral{background:#fff;color:var(--ink);border-color:#fff}
+.fhead .coral:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.regh{display:flex;align-items:baseline;gap:10px;margin:24px 0 10px}
+.regh h3{margin:0;font-size:20px}
+.regh small{color:var(--muted);font-weight:600}
+@media(max-width:640px){.fgrid{grid-template-columns:repeat(2,1fr)}.ftile{min-height:128px;padding:14px}.ftile b{font-size:19px}}
+#hoved:focus,#hoved:focus-visible,.main:focus,.main:focus-visible{outline:none}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero{padding:clamp(24px,4vw,40px)}
+.fhead button.sec,.fhead .btn.sec{color:#fff;background:transparent;border-color:#fff}
+.fhead button.sec:hover,.fhead .btn.sec:hover{background:#fff;color:var(--ink)}
+
+/* ===== v7: let, luftigt og rejse-agtigt ===== */
+:root{--ink:#16232E;--teal:#0E6F8F;--teal-d:#0A5670;--night:#0B2A3A;--mint:#E4F1F6;--mint2:#F1F8FB;--coral:#C8461A;--coral-soft:#FFE9DF;--sun:#F6B545;--bg:#F5F8FA;--line:#E3E9ED;--muted:#566873;--shadow:0 1px 2px rgba(22,35,46,.04),0 6px 20px -12px rgba(22,35,46,.14)}
+body{background:var(--bg);font-size:16.5px;line-height:1.6;color:var(--ink)}
+h1,h2,h3{letter-spacing:-.025em;font-weight:700}
+h1{font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.08}
+h2{font-size:clamp(21px,2.4vw,25px)}
+h3{font-size:18px}
+a{color:var(--teal)}a:hover{color:var(--teal-d)}
+button,.btn{border-radius:12px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;padding:0 20px}
+button:hover,.btn:hover{background:var(--teal-d);border-color:var(--teal-d)}
+button.sec,.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.sec:hover,.btn.sec:hover{background:var(--mint2);border-color:#C5D3DB;color:var(--ink)}
+button.coral,.btn.coral{background:var(--coral);border-color:var(--coral)}
+button.coral:hover,.btn.coral:hover{background:#A93A14;border-color:#A93A14}
+button.on{background:var(--mint);color:var(--teal-d);border-color:#B9D8E3}
+button.txt{color:var(--teal-d)}button.txt:hover{background:var(--mint2)}
+input,select,textarea{border:1px solid #D3DDE3;border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,111,143,.15);outline:none}
+/* skal: ingen sidebar, rolig topnavigation */
+.top{background:#fff;border-bottom:1px solid var(--line);backdrop-filter:none}
+.top-in{max-width:1120px;padding:0 20px;min-height:66px;gap:6px}
+.logo{font-size:25px;color:var(--ink);letter-spacing:-.04em;margin-right:14px}
+.logo i{background:linear-gradient(135deg,#0E6F8F,#35A7B8);border-radius:10px;transform:none;color:#fff}
+.logo i::after{display:none}
+.tnav{display:flex;gap:2px;flex:1}
+.tnav a{display:flex;align-items:center;min-height:66px;padding:0 12px;color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tnav a:hover{color:var(--ink)}
+.tnav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--teal)}
+.top .spacer{display:none}
+.ico{position:relative;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:transparent;border:0;color:var(--ink);display:inline-grid;place-items:center}
+.ico:hover{background:var(--bg);color:var(--ink)}
+.ico svg{width:22px;height:22px}
+.ico .badge{position:absolute;top:3px;right:2px;min-width:18px;height:18px;font-size:11px;border-radius:9px}
+.search{max-width:none;flex:0 0 auto}
+.search input{width:190px;min-height:42px;border-radius:999px;background:var(--bg);border:1px solid transparent;padding-left:18px;transition:width .2s}
+.search input:focus{width:260px;background:#fff}
+.umenu{position:relative}
+.umenu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 2px;border-radius:999px}
+.umenu summary::-webkit-details-marker{display:none}
+.umenu summary:hover{background:var(--bg)}
+.umenu .pop{position:absolute;right:0;top:52px;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -16px rgba(22,35,46,.3);padding:8px;z-index:50}
+.umenu .pop a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.umenu .pop a:hover{background:var(--bg)}
+.umenu .pop hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.umenu .pop .mob{display:none}
+.side{display:none}
+.shell{max-width:1120px;grid-template-columns:minmax(0,1fr) 300px;gap:36px;padding:32px 20px 80px}
+.shell.solo{grid-template-columns:minmax(0,880px);justify-content:center}
+.main{max-width:none}
+.aside{top:90px}
+.card{border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);padding:22px}
+.card.flat{border-radius:16px;box-shadow:none}
+.feed>*+*{margin-top:16px}
+.post{padding:20px 22px}
+.post:hover{border-color:#BFD0D9}
+.post h3{font-size:20px}
+.post .actions{border-top:1px solid var(--line)}
+.composer textarea{min-height:56px;border-radius:14px;background:var(--bg);border-color:transparent}
+.composer textarea:focus{background:#fff;border-color:var(--teal)}
+.composer .extra{display:none;margin-top:10px}
+.composer:focus-within .extra{display:flex}
+.composer .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.composer .quick button{min-height:38px;padding:0 14px;font-size:14.5px;border-radius:999px}
+.chip{border-radius:999px;background:var(--mint);color:var(--teal-d);font-weight:600}
+.chip.warm{background:#FFEBDD;color:#8A3410}
+.chip.plain{background:#EEF2F5;color:#4A5C68}
+.chip.sun{background:#FFF1CE;color:#6B4A00}
+button.chip{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px}
+button.chip:hover{background:var(--mint2);border-color:#C5D3DB}
+button.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.av{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+.badge{background:var(--coral);border-radius:999px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--teal);color:var(--ink)}
+.banner{border-radius:12px}
+.topic{border-width:1px;border-radius:14px}
+/* hero med landskab */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:clamp(28px,5vw,48px);min-height:300px;margin-bottom:26px;border:0;color:var(--ink);background:linear-gradient(180deg,#CFE9F3 0%,#FBE8D3 100%) center bottom/cover no-repeat}
+.hero::after{display:none}
+.hero svg.route{display:none}
+.hero .eyebrow{color:var(--coral);font-size:12.5px;letter-spacing:.14em;margin-bottom:14px}
+.hero h1{max-width:15ch;font-size:clamp(32px,5vw,50px);margin-bottom:12px;color:var(--night)}
+.hero p{color:#34505F;font-size:18px;max-width:40ch;margin-bottom:20px}
+.hero .btn.sec,.hero button.sec{background:#fff;color:var(--ink);border:1px solid #fff}
+.hero .btn.sec:hover,.hero button.sec:hover{background:#fff;color:var(--teal-d)}
+.hero .btn.coral{border-color:var(--coral)}
+.promise{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:6px 0 30px;padding:22px 0 0;border-top:1px solid var(--line)}
+.promise div{font-size:14.5px;color:var(--muted);line-height:1.45}
+.promise b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:3px}
+.promise i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--teal-d);font-style:normal;font-weight:800;margin-bottom:8px}
+/* rejsetyper og destinationer */
+.fstrip{gap:8px;margin:0 0 6px}
+.fchip{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:600;min-height:42px}
+.fchip i{border-radius:50%}
+.fchip:hover{background:var(--mint2);color:var(--ink);border-color:#C5D3DB}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ftile,.dtile:not(.quiet){background:linear-gradient(to top,rgba(6,24,36,.6),rgba(6,24,36,0) 60%),var(--scene,linear-gradient(160deg,var(--c1),var(--c2))) center/cover;border-radius:20px;min-height:170px}
+.ftile::before{display:none}
+.dtile em{display:none}
+.dtile.quiet{border:1px solid var(--line);border-radius:14px;min-height:56px}
+.ftile b{font:700 22px/1.1 var(--display)}
+.fhead{border-radius:24px;background:linear-gradient(to top,rgba(6,24,36,.5),rgba(6,24,36,.08) 70%),var(--scene,linear-gradient(160deg,var(--c1),var(--c2))) center/cover;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+.fhead::before{display:none}
+.fhead button.on{background:#fff;color:var(--ink)}
+.threads{border-radius:18px;border:1px solid var(--line)}
+.regh h3{font-size:19px}
+.bottom{border-top:1px solid var(--line);background:rgba(255,255,255,.96)}
+.bottom a[aria-current=page]{color:var(--teal)}
+.bottom .plus span{background:var(--coral);border-radius:14px}
+@media(max-width:980px){.tnav{display:none}.top-in{min-height:60px}.logo{margin-right:auto}.umenu .pop .mob{display:block}.shell{grid-template-columns:minmax(0,1fr)}.aside{position:static}}
+@media(max-width:767px){
+  .top-in{flex-wrap:nowrap;padding:0 14px}
+  .search{display:none;position:absolute;left:12px;right:12px;top:62px;z-index:40}
+  .top.s-open .search{display:flex}
+  .top.s-open .search input,.search input,.search input:focus{width:100%}
+  .shell{padding:18px 16px 100px}
+  .hero{padding:26px 22px;min-height:340px;border-radius:22px}
+  .promise{grid-template-columns:1fr 1fr;gap:16px}
+  .fgrid{grid-template-columns:repeat(2,1fr)}
+  .ftile{min-height:140px}
+}
+@media(min-width:768px){.ico.tsb{display:none}}
+.umenu.mobonly{display:none}@media(max-width:980px){.umenu.mobonly{display:block}}
+.hero{min-height:380px;padding-bottom:clamp(120px,14vw,150px)}
+.top .btn{white-space:nowrap}
+@media(max-width:767px){.hero{min-height:420px;padding-bottom:150px}}
+.top .btn,.top button{flex:none}
+.top-in>.btn{margin-left:4px}
+@media(max-width:767px){.top-in>.btn{min-height:42px;padding:0 14px;font-size:15px}}
+.search input{width:150px}.search input:focus{width:220px}
+.tnav a{padding:0 10px}
+.tnav{min-width:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#hoved" data-skip>Gå til indhold</a>
+<header class="top"><div class="top-in" id="topbar"></div></header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Hovednavigation"></nav>
+  <main class="main" id="hoved" tabindex="-1"></main>
+  <aside class="aside" id="aside" aria-label="Kontekst"></aside>
+</div>
+<footer class="foot2" id="foot"></footer>
+<nav class="bottom" id="bottom" aria-label="Mobilnavigation"></nav>
+<div id="modal"></div>
+<div class="toasts" role="status" aria-live="polite" id="toasts"></div>
+
+<script>
+"use strict";
+/* ---------- hjælpere ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").normalize("NFD").replace(/[̀-ͯ]/g,"");
+const fmtDate=t=>new Intl.DateTimeFormat("da-DK",{day:"numeric",month:"short",year:"numeric"}).format(new Date(t));
+const fmtDT=t=>new Intl.DateTimeFormat("da-DK",{dateStyle:"long",timeStyle:"short"}).format(new Date(t));
+const fmtMonth=m=>{if(!m)return"";const [y,mo]=m.split("-");return new Intl.DateTimeFormat("da-DK",{month:"long",year:"numeric"}).format(new Date(+y,+mo-1,1))};
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return"lige nu";if(s<3600)return Math.floor(s/60)+" min. siden";if(s<86400)return Math.floor(s/3600)+" t. siden";if(s<604800)return Math.floor(s/86400)+" d. siden";return fmtDate(t)}
+const timeEl=t=>`<time datetime="${new Date(t).toISOString()}" title="${esc(fmtDT(t))}">${ago(t)}</time>`;
+const today=()=>new Date().toISOString().slice(0,10);
+const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const overlap=(a,b)=>a.from<=b.to&&a.to>=b.from;
+function money(a,c){try{return new Intl.NumberFormat("da-DK",{style:"currency",currency:c,maximumFractionDigits:0}).format(a)}catch(e){return a+" "+c}}
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const COLORS=["#0F6B63","#B4472B","#3F5FA8","#7A4F8F","#3D6B3A","#A15C00"];
+const colorOf=id=>COLORS[hue(id)%COLORS.length];
+const GRAD=[["#0F6B63","#1FA394"],["#B4472B","#E0885F"],["#3F5FA8","#6E8FDB"],["#7A4F8F","#B07CC6"],["#2F6B4A","#5FAF7F"],["#A15C00","#E0A03A"],["#0A2F2C","#2F7F78"]];
+const grad=c=>GRAD[hue(c)%GRAD.length];
+const isPlus=()=>!!(S.prefs&&S.prefs.plan==="plus");
+const BLOB=window.BLOB_BASE||"/_blob/";
+const avatar=(id,name,sz)=>{const m=S.members&&S.members[id];const img=m&&m.avatar&&(id===S.uid||isPlus())?`<img src="${BLOB}${esc(m.avatar)}" alt="" loading="lazy">`:esc((name||"?").trim().charAt(0).toUpperCase());return `<span class="av ${sz||""}" style="background:${colorOf(id)}" aria-hidden="true">${img}</span>`};
+/* ---------- Plus og beskedgrænser ---------- */
+const FREE_SEND=2,FREE_READ=2,GMAX=12;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const sentToday=()=>S.messages.concat(S.gmsg).filter(m=>m.by===S.uid&&m.at>=dayStart()).length;
+const sendLeft=()=>isPlus()?Infinity:Math.max(0,FREE_SEND-sentToday());
+const rdSet=()=>{const r=S.prefs&&S.prefs.rd;return r&&r.day===dayKey()?(r.ids||[]):[]};
+const readLeft=()=>isPlus()?Infinity:Math.max(0,FREE_READ-rdSet().length);
+const canRead=m=>isPlus()||m.by===S.uid||rdSet().includes(m.id);
+let grantBusy=false;
+function grant(list){
+  if(isPlus()||!S.loaded.prefs||grantBusy)return;
+  let left=readLeft();if(left<=0)return;
+  const set=rdSet(),add=[];
+  for(const m of list){if(left<=0)break;if(m.by===S.uid||set.includes(m.id))continue;add.push(m.id);left--}
+  if(add.length){grantBusy=true;savePrefs({rd:{day:dayKey(),ids:set.concat(add)}}).catch(()=>{}).finally(()=>{grantBusy=false})}
+}
+const msgHtml=m=>canRead(m)?`<div class="msg ${m.by===S.uid?"me":""}"><small>${esc(nameOf(m.by))} · ${timeEl(m.at)}</small>${esc(m.body)}</div>`:`<div class="msg locked"><small>${esc(nameOf(m.by))} · ${timeEl(m.at)}</small>Låst besked. Du har læst dine to beskeder i dag. <a href="#plus">Plus kan læse alle.</a></div>`;
+const quotaBar=()=>isPlus()?"":`<p class="banner info small" style="margin-top:10px">Normalt medlem: du kan i dag sende <b>${sendLeft()}</b> og læse <b>${readLeft()}</b> flere beskeder. <a href="#plus">Se Plus</a></p>`;
+async function gateSend(){
+  if(sendLeft()>0)return true;
+  const v=await dialog({title:"Du har brugt dine to beskeder i dag",ok:"Se Plus",cancel:"Senere",html:`<p>Normale medlemmer kan sende to beskeder om dagen. Plus-medlemmer kan skrive og læse ubegrænset. Du kan sende igen i morgen.</p>`});
+  if(v)location.hash="plus";
+  return false;
+}
+function shrink(file,max,square){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);let sx=0,sy=0,sw=im.width,sh=im.height,w,h;if(square){const q=Math.min(sw,sh);sx=(sw-q)/2;sy=(sh-q)/2;sw=sh=q;w=h=Math.min(q,max)}else{const k=Math.min(1,max/Math.max(sw,sh));w=Math.round(sw*k);h=Math.round(sh*k)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,w,h);c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",.84)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
+async function upImg(files,kind){
+  if(!assets){toast("Billedupload er ikke tilgængeligt i denne visning.");return}
+  if(!await needMember())return;
+  const m=S.me;
+  try{
+    if(kind==="avatar"){const r=await assets.upload(await shrink(files[0],600,true));const old=m.avatar;await saveMe({avatar:r.id});toast("Profilbillede gemt");if(old)assets.delete(old).catch(()=>{})}
+    else{const g=(m.gallery||[]).slice(),room=GMAX-g.length;if(room<=0){toast("Dit galleri er fyldt ("+GMAX+" billeder). Fjern et billede først.");return}
+      const fl=files.slice(0,room);for(const f of fl)g.push((await assets.upload(await shrink(f,1400,false))).id);
+      await saveMe({gallery:g});toast(fl.length<files.length?"Kun "+fl.length+" billeder var plads til":(fl.length===1?"Billedet er tilføjet":"Billederne er tilføjet"))}
+  }catch(e){toast("Billedet kunne ikke uploades. Prøv et andet billede.")}
+}
+function galGrid(ids,edit){
+  return `<div class="gal">${ids.map(id=>`<div class="ph"><img src="${BLOB}${esc(id)}" alt="Billede fra galleriet" loading="lazy"><button type="button" class="zoom" data-act="zoom" data-id="${esc(id)}" aria-label="Se billedet stort"></button>${edit?`<button type="button" class="del" data-act="rmgal" data-id="${esc(id)}" aria-label="Fjern billedet">Fjern</button>`:""}</div>`).join("")}</div>`;
+}
+function vPlus(){
+  const p=isPlus();const row=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td class="y">${c}</td></tr>`;
+  return `<h1>Flokka Plus</h1><p class="lead">Se de rejsendes ansigter og billeder, og skriv så meget, du vil.</p>
+  <div class="card" style="margin-bottom:18px"><div class="row between"><div><b>Dit medlemskab</b><div class="muted">${p?"Plus":"Normalt"}</div></div>${p?`<button class="sec" data-act="setplan" data-v="free">Skift til Normalt</button>`:`<button class="coral" data-act="setplan" data-v="plus">Aktivér Plus (test)</button>`}</div><p class="banner info small" style="margin:12px 0 0">Prototype: der er ingen betaling endnu. Du kan skifte frit mellem Normalt og Plus for at prøve forskellen.</p></div>
+  <section class="card flat"><div style="overflow-x:auto"><table class="vs"><tr><th></th><th>Normalt</th><th>Plus</th></tr>
+  ${row("Sende beskeder","2 om dagen","Ubegrænset")}${row("Læse beskeder","2 om dagen","Ubegrænset")}${row("Se andres profilbilleder","Nej","Ja")}${row("Se andres gallerier","Nej","Ja")}${row("Have eget profilbillede og galleri","Ja","Ja")}${row("Strøm, forum, grupper og rejsekammerater","Ja","Ja")}</table></div></section>`;
+}
+
+
+/* ---------- destinationer (kode, da, sv, nb, aliaser) ---------- */
+const DEST=[
+["DK","Danmark","Danmark","Danmark","københavn köpenhamn copenhagen jylland bornholm"],["SE","Sverige","Sverige","Sverige","stockholm göteborg gøteborg sweden"],["NO","Norge","Norge","Norge","oslo bergen lofoten norway"],["IS","Island","Island","Island","reykjavik iceland"],["FI","Finland","Finland","Finland","helsingfors helsinki lapland"],
+["DE","Tyskland","Tyskland","Tyskland","berlin germany"],["FR","Frankrig","Frankrike","Frankrike","paris france"],["ES","Spanien","Spanien","Spania","barcelona madrid mallorca spain"],["PT","Portugal","Portugal","Portugal","lissabon lisboa porto"],["IT","Italien","Italien","Italia","rom roma venedig venezia italy"],
+["GR","Grækenland","Grekland","Hellas","athen kreta greece"],["GB","Storbritannien","Storbritannien","Storbritannia","england skotland london uk"],["IE","Irland","Irland","Irland","dublin ireland"],["NL","Holland","Nederländerna","Nederland","amsterdam netherlands"],["HR","Kroatien","Kroatien","Kroatia","croatia split dubrovnik"],
+["TR","Tyrkiet","Turkiet","Tyrkia","istanbul turkey"],["MA","Marokko","Marocko","Marokko","marrakech morocco"],["EG","Egypten","Egypten","Egypt","kairo cairo"],["ZA","Sydafrika","Sydafrika","Sør-Afrika","cape town south africa"],["TZ","Tanzania","Tanzania","Tanzania","zanzibar"],["KE","Kenya","Kenya","Kenya","nairobi"],
+["TH","Thailand","Thailand","Thailand","bangkok phuket chiang mai koh"],["VN","Vietnam","Vietnam","Vietnam","hanoi saigon"],["KH","Cambodja","Kambodja","Kambodsja","cambodia angkor"],["LA","Laos","Laos","Laos","luang prabang"],["ID","Indonesien","Indonesien","Indonesia","bali java lombok indonesia"],
+["MY","Malaysia","Malaysia","Malaysia","kuala lumpur"],["SG","Singapore","Singapore","Singapore",""],["PH","Filippinerne","Filippinerna","Filippinene","philippines manila"],["IN","Indien","Indien","India","delhi goa india"],["LK","Sri Lanka","Sri Lanka","Sri Lanka","ceylon"],["NP","Nepal","Nepal","Nepal","kathmandu himalaya"],
+["JP","Japan","Japan","Japan","tokyo kyoto"],["KR","Sydkorea","Sydkorea","Sør-Korea","seoul south korea"],["CN","Kina","Kina","Kina","beijing shanghai china"],["US","USA","USA","USA","amerika new york united states"],["CA","Canada","Kanada","Canada","kanada toronto vancouver"],
+["MX","Mexico","Mexiko","Mexico","cancun"],["PE","Peru","Peru","Peru","machu picchu cusco"],["AR","Argentina","Argentina","Argentina","buenos aires patagonien"],["CL","Chile","Chile","Chile","santiago"],["BR","Brasilien","Brasilien","Brasil","rio brazil"],
+["CO","Colombia","Colombia","Colombia","bogota medellin"],["AU","Australien","Australien","Australia","sydney melbourne australia"],["NZ","New Zealand","Nya Zeeland","New Zealand","nyzealand"],
+["AL","Albanien","Albanien","Albanien","albania"],
+["AD","Andorra","Andorra","Andorra",""],
+["AM","Armenien","Armenien","Armenien","armenia"],
+["AT","Østrig","Østrig","Østrig","austria wien vienna"],
+["AZ","Aserbajdsjan","Aserbajdsjan","Aserbajdsjan","azerbaijan baku"],
+["BY","Hviderusland","Hviderusland","Hviderusland","belarus"],
+["BE","Belgien","Belgien","Belgien","belgium bruxelles brussel"],
+["BA","Bosnien-Hercegovina","Bosnien-Hercegovina","Bosnien-Hercegovina","bosnia sarajevo"],
+["BG","Bulgarien","Bulgarien","Bulgarien","bulgaria"],
+["CY","Cypern","Cypern","Cypern","cyprus kypros"],
+["CZ","Tjekkiet","Tjekkiet","Tjekkiet","czech republic czechia prag prague"],
+["EE","Estland","Estland","Estland","estonia tallinn"],
+["GE","Georgien","Georgien","Georgien","georgia tbilisi"],
+["HU","Ungarn","Ungarn","Ungarn","hungary budapest"],
+["XK","Kosovo","Kosovo","Kosovo",""],
+["LV","Letland","Letland","Letland","latvia riga"],
+["LI","Liechtenstein","Liechtenstein","Liechtenstein",""],
+["LT","Litauen","Litauen","Litauen","lithuania vilnius"],
+["LU","Luxembourg","Luxembourg","Luxembourg",""],
+["MT","Malta","Malta","Malta",""],
+["MD","Moldova","Moldova","Moldova","moldova"],
+["MC","Monaco","Monaco","Monaco",""],
+["ME","Montenegro","Montenegro","Montenegro",""],
+["MK","Nordmakedonien","Nordmakedonien","Nordmakedonien","north macedonia makedonien"],
+["PL","Polen","Polen","Polen","poland krakow warszawa"],
+["RO","Rumænien","Rumænien","Rumænien","romania"],
+["RU","Rusland","Rusland","Rusland","russia moskva moscow"],
+["RS","Serbien","Serbien","Serbien","serbia beograd"],
+["SK","Slovakiet","Slovakiet","Slovakiet","slovakia"],
+["SI","Slovenien","Slovenien","Slovenien","slovenia ljubljana"],
+["CH","Schweiz","Schweiz","Schweiz","switzerland zurich"],
+["UA","Ukraine","Ukraine","Ukraine",""],
+["AF","Afghanistan","Afghanistan","Afghanistan",""],
+["BH","Bahrain","Bahrain","Bahrain",""],
+["BD","Bangladesh","Bangladesh","Bangladesh","dhaka"],
+["BT","Bhutan","Bhutan","Bhutan",""],
+["BN","Brunei","Brunei","Brunei",""],
+["MM","Myanmar","Myanmar","Myanmar","burma"],
+["TL","Østtimor","Østtimor","Østtimor","timor-leste east timor"],
+["HK","Hongkong","Hongkong","Hongkong","hong kong"],
+["IR","Iran","Iran","Iran",""],
+["IQ","Irak","Irak","Irak","iraq"],
+["IL","Israel","Israel","Israel",""],
+["JO","Jordan","Jordan","Jordan","petra amman"],
+["KZ","Kasakhstan","Kasakhstan","Kasakhstan","kazakhstan"],
+["KW","Kuwait","Kuwait","Kuwait",""],
+["KG","Kirgisistan","Kirgisistan","Kirgisistan","kyrgyzstan"],
+["LB","Libanon","Libanon","Libanon","lebanon beirut"],
+["MO","Macao","Macao","Macao","macau"],
+["MV","Maldiverne","Maldiverne","Maldiverne","maldives"],
+["MN","Mongoliet","Mongoliet","Mongoliet","mongolia"],
+["OM","Oman","Oman","Oman",""],
+["PK","Pakistan","Pakistan","Pakistan",""],
+["PS","Palæstina","Palæstina","Palæstina","palestine"],
+["QA","Qatar","Qatar","Qatar","doha"],
+["SA","Saudi-Arabien","Saudi-Arabien","Saudi-Arabien","saudi arabia"],
+["SY","Syrien","Syrien","Syrien","syria"],
+["TW","Taiwan","Taiwan","Taiwan","taipei"],
+["TJ","Tadsjikistan","Tadsjikistan","Tadsjikistan","tajikistan"],
+["TM","Turkmenistan","Turkmenistan","Turkmenistan",""],
+["AE","Forenede Arabiske Emirater","Forenede Arabiske Emirater","Forenede Arabiske Emirater","uae dubai abu dhabi emiraterne"],
+["UZ","Usbekistan","Usbekistan","Usbekistan","uzbekistan samarkand"],
+["YE","Yemen","Yemen","Yemen",""],
+["DZ","Algeriet","Algeriet","Algeriet","algeria"],
+["AO","Angola","Angola","Angola",""],
+["BJ","Benin","Benin","Benin",""],
+["BW","Botswana","Botswana","Botswana",""],
+["BF","Burkina Faso","Burkina Faso","Burkina Faso",""],
+["BI","Burundi","Burundi","Burundi",""],
+["CV","Kap Verde","Kap Verde","Kap Verde","cape verde cabo verde"],
+["CM","Cameroun","Cameroun","Cameroun","cameroon"],
+["CF","Centralafrikanske Republik","Centralafrikanske Republik","Centralafrikanske Republik",""],
+["TD","Tchad","Tchad","Tchad","chad"],
+["KM","Comorerne","Comorerne","Comorerne","comoros"],
+["CG","Congo","Congo","Congo","republic of congo"],
+["CD","DR Congo","DR Congo","DR Congo","congo kinshasa"],
+["CI","Elfenbenskysten","Elfenbenskysten","Elfenbenskysten","ivory coast"],
+["DJ","Djibouti","Djibouti","Djibouti",""],
+["GQ","Ækvatorialguinea","Ækvatorialguinea","Ækvatorialguinea",""],
+["ER","Eritrea","Eritrea","Eritrea",""],
+["SZ","Eswatini","Eswatini","Eswatini","swaziland"],
+["ET","Etiopien","Etiopien","Etiopien","ethiopia"],
+["GA","Gabon","Gabon","Gabon",""],
+["GM","Gambia","Gambia","Gambia",""],
+["GH","Ghana","Ghana","Ghana","accra"],
+["GN","Guinea","Guinea","Guinea",""],
+["GW","Guinea-Bissau","Guinea-Bissau","Guinea-Bissau",""],
+["LS","Lesotho","Lesotho","Lesotho",""],
+["LR","Liberia","Liberia","Liberia",""],
+["LY","Libyen","Libyen","Libyen","libya"],
+["MG","Madagaskar","Madagaskar","Madagaskar","madagascar"],
+["MW","Malawi","Malawi","Malawi",""],
+["ML","Mali","Mali","Mali",""],
+["MR","Mauretanien","Mauretanien","Mauretanien","mauritania"],
+["MU","Mauritius","Mauritius","Mauritius",""],
+["MZ","Mozambique","Mozambique","Mozambique",""],
+["NA","Namibia","Namibia","Namibia",""],
+["NE","Niger","Niger","Niger",""],
+["NG","Nigeria","Nigeria","Nigeria","lagos"],
+["RW","Rwanda","Rwanda","Rwanda",""],
+["ST","Sao Tome og Principe","Sao Tome og Principe","Sao Tome og Principe",""],
+["SN","Senegal","Senegal","Senegal","dakar"],
+["SC","Seychellerne","Seychellerne","Seychellerne","seychelles"],
+["SL","Sierra Leone","Sierra Leone","Sierra Leone",""],
+["SO","Somalia","Somalia","Somalia",""],
+["SS","Sydsudan","Sydsudan","Sydsudan","south sudan"],
+["SD","Sudan","Sudan","Sudan",""],
+["TG","Togo","Togo","Togo",""],
+["TN","Tunesien","Tunesien","Tunesien","tunisia"],
+["UG","Uganda","Uganda","Uganda",""],
+["ZM","Zambia","Zambia","Zambia",""],
+["ZW","Zimbabwe","Zimbabwe","Zimbabwe",""],
+["AG","Antigua og Barbuda","Antigua og Barbuda","Antigua og Barbuda",""],
+["BS","Bahamas","Bahamas","Bahamas",""],
+["BB","Barbados","Barbados","Barbados",""],
+["BZ","Belize","Belize","Belize",""],
+["BO","Bolivia","Bolivia","Bolivia",""],
+["CR","Costa Rica","Costa Rica","Costa Rica",""],
+["CU","Cuba","Cuba","Cuba",""],
+["DM","Dominica","Dominica","Dominica",""],
+["DO","Dominikanske Republik","Dominikanske Republik","Dominikanske Republik","dominican republic"],
+["EC","Ecuador","Ecuador","Ecuador","galapagos"],
+["SV","El Salvador","El Salvador","El Salvador",""],
+["GD","Grenada","Grenada","Grenada",""],
+["GT","Guatemala","Guatemala","Guatemala",""],
+["GY","Guyana","Guyana","Guyana",""],
+["HT","Haiti","Haiti","Haiti",""],
+["HN","Honduras","Honduras","Honduras",""],
+["JM","Jamaica","Jamaica","Jamaica",""],
+["NI","Nicaragua","Nicaragua","Nicaragua",""],
+["PA","Panama","Panama","Panama",""],
+["PY","Paraguay","Paraguay","Paraguay",""],
+["KN","Saint Kitts og Nevis","Saint Kitts og Nevis","Saint Kitts og Nevis",""],
+["LC","Saint Lucia","Saint Lucia","Saint Lucia",""],
+["VC","Saint Vincent og Grenadinerne","Saint Vincent og Grenadinerne","Saint Vincent og Grenadinerne",""],
+["SR","Surinam","Surinam","Surinam","suriname"],
+["TT","Trinidad og Tobago","Trinidad og Tobago","Trinidad og Tobago","trinidad tobago"],
+["UY","Uruguay","Uruguay","Uruguay",""],
+["VE","Venezuela","Venezuela","Venezuela",""],
+["PR","Puerto Rico","Puerto Rico","Puerto Rico",""],
+["FJ","Fiji","Fiji","Fiji",""],
+["KI","Kiribati","Kiribati","Kiribati",""],
+["MH","Marshalløerne","Marshalløerne","Marshalløerne","marshall islands"],
+["FM","Mikronesien","Mikronesien","Mikronesien","micronesia"],
+["NR","Nauru","Nauru","Nauru",""],
+["PW","Palau","Palau","Palau",""],
+["PG","Papua Ny Guinea","Papua Ny Guinea","Papua Ny Guinea","papua new guinea"],
+["WS","Samoa","Samoa","Samoa",""],
+["SB","Salomonøerne","Salomonøerne","Salomonøerne","solomon islands"],
+["TO","Tonga","Tonga","Tonga",""],
+["TV","Tuvalu","Tuvalu","Tuvalu",""],
+["VU","Vanuatu","Vanuatu","Vanuatu",""],
+["PF","Fransk Polynesien","Fransk Polynesien","Fransk Polynesien","tahiti french polynesia bora bora"],
+["GL","Grønland","Grønland","Grønland","greenland"],
+["FO","Færøerne","Færøerne","Færøerne","faroe islands"],
+["AX","Åland","Åland","Åland","aland"]
+].map(([code,da,sv,nb,al])=>({code,da,sv,nb,al,keys:[da,sv,nb,al].concat(al.split(" ")).map(norm)}));
+const DM=Object.fromEntries(DEST.map(d=>[d.code,d]));
+const dname=c=>DM[c]?DM[c].da:c;
+function findDest(t){const n=norm(t).trim();if(!n)return null;let d=DEST.find(x=>x.keys.includes(n));if(d)return d;const m=DEST.filter(x=>x.keys.some(k=>k.startsWith(n)));return m.length===1?m[0]:null}
+const TYPES={opdatering:{label:"Opdatering",desc:"Del hvad der sker.",cls:"sun"},sporgsmal:{label:"Spørgsmål",desc:"Få svar fra rejsende, der har været der.",cls:""},tip:{label:"Tip",desc:"Del noget praktisk. Det tager et minut.",cls:""},rute:{label:"Rejserute",desc:"Del en rute med stop, nætter og noter.",cls:""},oplevelse:{label:"Oplevelse",desc:"Fortæl kort eller langt om en rejse.",cls:""},rejsefaelle:{label:"Rejsekammerat",desc:"Find en kammerat til hele eller dele af rejsen.",cls:"warm"}};
+const TOPICS=[["transport","Transport"],["overnatning","Overnatning"],["mad","Mad og drikke"],["praktisk","Visum og praktisk"],["sundhed","Sundhed og sikkerhed"],["budget","Budget og penge"],["udstyr","Udstyr og pakning"],["planlaegning","Rute og planlægning"],["solo","Solorejser"],["familie","Rejse med børn"],["senior","Rejse som senior"],["andet","Andet"]];
+const TM=Object.fromEntries(TOPICS);
+/* Rejsetyper, inspireret af de rejseformer, individuelle rejsende kender fra rejsebureauer */
+const FORMS=[["backpacking", "Backpacking", "Rygsæk, hostels og selvplanlagt rute", "#173F33", "#5B733C"], ["jordomrejse", "Jordomrejse", "Måneder på farten, flere kontinenter", "#0E2A22", "#2F7D6B"], ["sabbataar", "Sabbatår", "Et år med plads til noget andet", "#7A3E12", "#E0892B"], ["workingholiday", "Working holiday", "Rejs og arbejd undervejs", "#1B3A6B", "#4B8FD1"], ["frivilligt", "Frivilligt arbejde", "Gør en forskel, mens du rejser", "#4D2A5E", "#C06BAA"], ["familie", "Familierejser", "Rejs med børn", "#B5361A", "#F08A4B"], ["barsel", "Barselsrejser", "Rejs, mens I er hjemme med barnet", "#7A4630", "#E3A27A"], ["cykel", "Cykelrejser", "Langsomt og tæt på landet", "#1F5A35", "#8CBF5A"], ["dykning", "Dykning", "Under overfladen", "#0B4A6F", "#2CB5C9"], ["surfing", "Surfing", "Bølger, camps og strandliv", "#0E5F73", "#E7B73C"], ["trekking", "Trekking", "Til fods i bjergene", "#33402F", "#9BB07A"], ["natur", "Natur og dyr", "Safari, regnskov og vildmark", "#244F2A", "#C9A227"], ["polar", "Polarrejser", "Is, nordlys og stilhed", "#14284A", "#7FB9E0"], ["roadtrip", "Roadtrip", "Bil, camper og åben vej", "#6B2A1A", "#E86B3B"], ["sejlads", "Sejlads", "Til søs på egen kurs", "#0A3358", "#3C9AD8"], ["tog", "Togrejser", "Langsomme veje på skinner", "#3F3223", "#B58E5B"], ["oehop", "Ø-hop og strandferie", "Fra ø til ø", "#0C5A66", "#F0B33A"], ["kultur", "Kulturmøde", "Mød lokale og lær et sted at kende", "#5E2538", "#D98A5F"], ["hoejskole", "Højskole i udlandet", "Lær noget sammen med andre", "#2F3470", "#8D95E6"], ["solo", "Solorejser", "Alene, men aldrig alene", "#1F2623", "#6E8076"], ["par", "Parrejser", "To rygsække, én rute", "#6E1F3F", "#E67E9F"], ["by", "Bytur og hotel", "Weekend og storby", "#2B2B3A", "#8E7CC3"]];
+const STYLES=FORMS.map(f=>f[1]);
+const FK=Object.fromEntries(FORMS.map(f=>[f[0],f]));const FL=Object.fromEntries(FORMS.map(f=>[f[1],f]));
+const postForm=p=>p.form||(p.cp&&p.cp.style)||"";
+const REGS={"Norden": "DK SE NO IS FI FO GL AX", "Asien": "AF BD BT BN KH CN HK IN ID JP LA MO MY MV MM NP PK PH SG KR LK TW TH TL VN AM AZ GE KZ KG TJ TM UZ MN", "Mellemøsten": "AE BH IL IR IQ JO KW LB OM PS QA SA SY YE", "Afrika": "DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW", "Nordamerika": "US CA", "Latinamerika og Caribien": "MX AG AR BS BB BZ BO BR CL CO CR CU DM DO EC SV GD GT GY HT HN JM NI PA PY PE PR KN LC VC SR TT UY VE", "Oceanien og Stillehavet": "AU NZ FJ KI MH FM NR PW PG WS SB TO TV VU PF"};const REGORDER=["Norden","Europa","Asien","Mellemøsten","Afrika","Nordamerika","Latinamerika og Caribien","Oceanien og Stillehavet"];
+const REGM={};Object.entries(REGS).forEach(([r,l])=>l.split(" ").forEach(c=>REGM[c]=r));const regionOf=c=>REGM[c]||"Europa";
+
+const LANGS={da:"Dansk",sv:"Svenska",nb:"Norsk"};
+const CURR=["DKK","SEK","NOK","EUR","USD","THB","GBP"];
+const REASONS=["Spam","Svindel","Chikane","Privatliv","Falske erfaringer","Andet"];
+const IC={strom:'<path d="M4 6h16M4 12h16M4 18h10"/>',forum:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8"/>',dest:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',kam:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.7-4 11.3-4 12 0M15 15c3-.6 6 .6 6.5 4"/>',msg:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/>',trip:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',grp:'<circle cx="12" cy="7" r="3"/><circle cx="5.5" cy="15" r="2.5"/><circle cx="18.5" cy="15" r="2.5"/><path d="M7 21c.5-4 9.5-4 10 0"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
+
+IC.bell='<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>';
+IC.search='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
+IC.menu='<path d="M4 7h16M4 12h16M4 17h16"/>';
+/* ---------- illustrerede landskaber (ingen billeder nødvendige) ---------- */
+function mixc(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function rngOf(str){let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const encSvg=x=>"data:image/svg+xml,"+encodeURIComponent(x).replace(/[()']/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+function sceneUri(c1,c2,seed,W,H,hz,am,sx){
+  W=W||400;H=H||260;hz=hz||.52;am=am||.34;const R=rngOf(seed);
+  const top=mixc(c2,"#ffffff",.78),bot=mixc(c2,"#ffffff",.38);
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/>`;
+  const sxr=R();o+=`<circle cx="${Math.round(W*(sx||(.18+sxr*.64)))}" cy="${Math.round(H*(.22+R()*.14))}" r="${Math.round(H*(.09+R()*.04))}" fill="#FFF3D6" opacity=".95"/>`;
+  for(let l=0;l<3;l++){
+    const base=H*(hz+l*(1-hz)*.28),amp=H*(am-l*am*.2),step=W/(5+l*2);
+    let d=`M0 ${H} L0 ${Math.round(base-R()*amp)}`;
+    for(let x=step;x<W+step;x+=step)d+=` L${Math.round(Math.min(x,W))} ${Math.round(base-R()*amp)}`;
+    d+=` L${W} ${H}Z`;
+    o+=`<path d="${d}" fill="${mixc(c2,c1,(l+1)/3)}" opacity="${l<2?.92:1}"/>`;
+  }
+  return encSvg(o+"</svg>");
+}
+const heroUri=sceneUri("#0E4F66","#4B94AE","flokka-hero",1200,420,.8,.2,.84);
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- tilstand ---------- */
+const S={ready:false,offline:false,uid:null,posts:[],comments:[],members:{},reactions:{},requests:[],messages:[],reports:[],modlog:[],groups:[],gm:[],gmsg:[],gev:[],grsvp:[],gtab:"chat",prefs:{bookmarks:{}},canWrite:null,isMod:false,authName:"",tab:"foryou",limit:12,q:"",f:{type:"",dest:"",form:"",sort:"new"},dtab:"overblik",csort:"new",loaded:{},cf:{}};
+let db=null,user=null,assets=null,C=null,dirty=false;
+Object.defineProperty(S,"me",{get(){return S.members[S.uid]||null}});
+const DRAFT_KEY=()=>"flokka-kladde-"+S.uid;
+const queues={};
+function enqueue(key,fn){const p=(queues[key]||Promise.resolve()).then(fn,fn);queues[key]=p.catch(()=>{});return p}
+
+/* ---------- data ---------- */
+const blocked=id=>!!(S.me&&S.me.blocked&&S.me.blocked.includes(id));
+const nameOf=id=>(S.members[id]&&S.members[id].name)||"Tidligere medlem";
+const visPosts=()=>S.posts.filter(p=>p.status!=="hidden"&&!blocked(p.by));
+const postById=id=>S.posts.find(p=>p.id===id);
+const commentsOf=pid=>S.comments.filter(c=>c.post===pid&&c.status!=="hidden"&&!blocked(c.by));
+const helpfulCount=k=>Object.values(S.reactions).filter(m=>m&&m[k]).length;
+const iHelpful=k=>!!(S.reactions[S.uid]&&S.reactions[S.uid][k]);
+const saved=id=>!!(S.prefs.bookmarks&&S.prefs.bookmarks[id]);
+const topicOf=p=>p.topic||"andet";
+function qstatus(p){if(p.acceptedId&&commentsOf(p.id).some(c=>c.id===p.acceptedId))return"løst";return commentsOf(p.id).some(c=>c.by!==p.by)?"besvaret":"ubesvaret"}
+const compActive=p=>p.type==="rejsefaelle"&&p.status!=="closed"&&p.cp&&p.cp.to>=today();
+const answered48=()=>{const old=visPosts().filter(p=>p.type==="sporgsmal"&&Date.now()-p.at>48*36e5);if(!old.length)return null;const ok=old.filter(p=>commentsOf(p.id).some(c=>c.by!==p.by&&c.at-p.at<=48*36e5));return Math.round(100*ok.length/old.length)};
+const myTrips=()=>[...((S.me&&S.me.trips)||[]).map(t=>({...t,vis:"members"})),...((S.prefs.trips)||[]).map(t=>({...t,vis:"private"}))].sort((a,b)=>a.from.localeCompare(b.from));
+const upcoming=()=>myTrips().filter(t=>t.to>=today());
+async function saveTrip(t,remove){
+  const sh=((S.me&&S.me.trips)||[]).filter(x=>x.id!==t.id),pr=(S.prefs.trips||[]).filter(x=>x.id!==t.id);
+  if(!remove){const o={id:t.id,dests:t.dests,from:t.from,to:t.to,note:t.note||""};(t.vis==="members"?sh:pr).push(o)}
+  await saveMe({trips:sh});await savePrefs({trips:pr});
+}
+function matchesFor(t){
+  const hit=d=>(d||[]).some(c=>t.dests.includes(c));
+  const people=Object.entries(S.members).filter(([id,m])=>id!==S.uid&&m.onboarded&&m.visible!==false&&!blocked(id)&&!(m.blocked||[]).includes(S.uid)).flatMap(([id,m])=>(m.trips||[]).filter(x=>x.to>=today()&&hit(x.dests)&&overlap(x,t)).map(x=>({id,m,t:x})));
+  const posts=visPosts().filter(p=>compActive(p)&&p.by!==S.uid&&hit(p.dests)&&overlap(p.cp,t));
+  return{people,posts};
+}
+function subscribeAll(){
+  const err=e=>{console.error(e);toast("Kunne ikke hente alle data. Prøv at genindlæse siden.")};
+  const col=(name,key,fn)=>db.collection(name).onSnapshot(s=>{S[key]=fn?fn(s):s.docs.map(d=>({id:d.id,...d.data()}));S.loaded[key]=1;schedule()},err);
+  col("posts","posts");col("comments","comments");col("requests","requests");col("messages","messages");col("reports","reports");col("modlog","modlog");col("groups","groups");col("groupMembers","gm");col("groupMessages","gmsg");col("groupEvents","gev");col("groupRsvp","grsvp");
+  col("members","members",s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));
+  col("reactions","reactions",s=>Object.fromEntries(s.docs.map(d=>[d.id,(d.data()||{}).m||{}])));
+  db.doc("data/users/"+S.uid+"/prefs").onSnapshot(s=>{S.prefs=s.exists?s.data():{bookmarks:{}};if(!S.prefs.bookmarks)S.prefs.bookmarks={};S.loaded.prefs=1;schedule()},err);
+  setTimeout(()=>{if(!S.loaded.posts){S.slow=true;schedule()}},10000);
+}
+async function saveMe(patch){const next={...(S.me||{}),...patch};S.members[S.uid]=next;schedule();return enqueue("me",()=>db.doc("members/"+S.uid).set(next))}
+async function savePrefs(patch){const next={...S.prefs,...patch};S.prefs=next;schedule();return enqueue("prefs",()=>db.doc("data/users/"+S.uid+"/prefs").set(next))}
+async function toggleHelpful(key){
+  if(!await needMember())return;
+  const m={...(S.reactions[S.uid]||{})};if(m[key])delete m[key];else m[key]=1;
+  S.reactions[S.uid]=m;schedule();
+  try{await enqueue("react",()=>db.doc("reactions/"+S.uid).set({m}))}catch(e){toast("Kunne ikke gemme. Prøv igen.")}
+}
+async function toggleSave(id){
+  const b={...(S.prefs.bookmarks||{})};if(b[id])delete b[id];else b[id]=1;
+  try{await savePrefs({bookmarks:b});toast(b[id]?"Gemt":"Fjernet fra gemte")}catch(e){toast("Kunne ikke gemme. Prøv igen.")}
+}
+
+/* ---------- UI-grundelementer ---------- */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),3800)}
+let lastFocus=null;
+function dialog({title,html,ok="OK",cancel="Annuller",danger=false,get}){
+  return new Promise(res=>{
+    lastFocus=document.activeElement;
+    const m=$("#modal");
+    m.innerHTML=`<div class="modal" role="presentation"><div role="dialog" aria-modal="true" aria-labelledby="dlgt"><h2 id="dlgt">${esc(title)}</h2><form id="dlgf" novalidate>${html||""}<div class="errtxt" id="dlge" hidden></div><div class="actions">${cancel?`<button type="button" class="sec" id="dlgc">${esc(cancel)}</button>`:""}<button type="submit" class="${danger?"danger":""}" id="dlgo">${esc(ok)}</button></div></form></div></div>`;
+    const done=v=>{m.innerHTML="";document.removeEventListener("keydown",key);if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}res(v)};
+    const key=e=>{if(e.key==="Escape")done(null)};
+    document.addEventListener("keydown",key);
+    const f=$("#dlgf");
+    f.addEventListener("submit",e=>{e.preventDefault();const v=get?get(f):true;if(v&&v.error){const el=$("#dlge");el.hidden=false;el.textContent=v.error;return}done(v)});
+    const c=$("#dlgc");if(c)c.onclick=()=>done(null);
+    const first=f.querySelector("input,textarea,select,button");if(first)first.focus();
+  });
+}
+const confirmDlg=(title,text,ok,danger)=>dialog({title,html:`<p>${esc(text)}</p>`,ok,danger});
+async function needMember(){
+  if(S.canWrite===false){toast("Du har læseadgang, men kan ikke skrive i denne prototype.");return false}
+  if(S.me&&S.me.onboarded)return true;
+  const v=await dialog({title:"Velkommen til Flokka",ok:"Opret profil",cancel:"Ikke nu",html:`<p>Du kan læse alt uden profil. For at skrive, gemme og finde rejsekammerater skal du bruge et navn og acceptere vilkårene. Resten kan du springe over.</p>
+    <div class="field"><label for="on-name">Dit navn</label><p class="hint">Det vises på dine opslag. Fornavn er fint.</p><input id="on-name" value="${esc(S.authName)}" maxlength="40" autocomplete="nickname"></div>
+    <div class="field"><label for="on-style">Hvordan rejser du oftest? (valgfrit)</label><select id="on-style"><option value="">Vil ikke oplyse</option>${STYLES.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+    <div class="field row nw" style="align-items:flex-start"><input type="checkbox" id="on-terms"><label for="on-terms" style="font-weight:400;margin:0">Jeg er fyldt 18 år og accepterer vilkår og retningslinjer. Jeg står inde for det, jeg skriver.</label></div>`,
+    get:f=>{const name=f.querySelector("#on-name").value.trim();if(name.length<2)return{error:"Skriv et navn på mindst to tegn."};if(!f.querySelector("#on-terms").checked)return{error:"Du skal acceptere vilkårene for at fortsætte."};return{name,style:f.querySelector("#on-style").value}}});
+  if(!v)return false;
+  try{await saveMe({name:v.name,style:v.style,onboarded:true,createdAt:Date.now(),visited:[],wish:[],follows:[],blocked:[],trips:[],visible:true,invites:true,bio:"",seenAt:Date.now(),read:{}});toast("Velkommen, "+v.name);return true}catch(e){toast("Profilen kunne ikke oprettes. Prøv igen.");return false}
+}
+function busy(btn,fn){if(btn.disabled)return;btn.disabled=true;Promise.resolve().then(fn).finally(()=>{btn.disabled=false})}
+
+/* ---------- komponenter ---------- */
+const chipT=p=>`<span class="chip ${TYPES[p.type].cls}">${TYPES[p.type].label}</span>`;
+const chipsD=p=>(p.dests||[]).map(c=>`<a class="chip plain" href="#dest-${c}">${esc(dname(c))}</a>`).join("");
+function excerpt(p){
+  if(p.type==="rute"&&p.route)return `${p.route.days||"?"} dage · ${(p.route.stops||[]).length} stop`+(p.body?" · "+p.body.slice(0,120):"");
+  if(p.type==="rejsefaelle"&&p.cp)return `${fmtDate(p.cp.from)} til ${fmtDate(p.cp.to)}${p.cp.style?" · "+p.cp.style:""} · ${p.body.slice(0,110)}`;
+  const b=(p.body||"").replace(/\s+/g," ");return b.length>170?b.slice(0,170)+"…":b;
+}
+function statusChip(p){if(p.type==="sporgsmal"){const s=qstatus(p);return `<span class="chip ${s==="ubesvaret"?"warm":"ok"}">${s==="ubesvaret"?"Ubesvaret":s==="løst"?"Løst":"Besvaret"}</span>`}if(p.type==="rejsefaelle"&&!compActive(p))return `<span class="chip plain">Udløbet eller lukket</span>`;return""}
+const formChip=p=>{const l=postForm(p);return l&&FL[l]?`<span class="chip warm">${esc(l)}</span>`:""};
+function postCard(p,why){
+  const n=commentsOf(p.id).length,h=helpfulCount("p:"+p.id),k="p:"+p.id;
+  const loc=(p.dests||[]).length?` · ${esc(p.dests.map(dname).join(", "))}`:"";
+  const body=p.type==="opdatering"?`<p class="upd"><a href="#post-${esc(p.id)}">${esc(p.body)}</a></p>`:`<div class="row" style="gap:6px;margin-bottom:2px">${chipT(p)}${TM[topicOf(p)]&&p.type!=="rejsefaelle"?`<span class="chip plain">${esc(TM[topicOf(p)])}</span>`:""}${formChip(p)}${statusChip(p)}</div><h3><a href="#post-${esc(p.id)}">${esc(p.title)}</a></h3><p class="muted" style="margin:0">${esc(excerpt(p))}</p>`;
+  return `<article class="card post"><div class="meta">${avatar(p.by,nameOf(p.by))}<div class="who"><b>${esc(nameOf(p.by))}</b><span class="small muted">${timeEl(p.at)}${loc}</span></div>${p.type==="opdatering"?"":""}</div>${body}${why?`<div class="why">${esc(why)}</div>`:""}
+  <div class="actions"><button class="txt ${iHelpful(k)?"on":""}" data-act="help" data-k="${k}" aria-pressed="${iHelpful(k)}">Nyttigt${h?" · "+h:""}</button><span class="small">${n} ${p.type==="sporgsmal"?"svar":n===1?"kommentar":"kommentarer"}</span><span style="flex:1"></span><button class="txt" data-act="save" data-id="${esc(p.id)}" aria-pressed="${saved(p.id)}">${saved(p.id)?"Gemt":"Gem"}<span class="sr"> opslag</span></button></div></article>`;
+}
+function threadRow(p){
+  const n=commentsOf(p.id).length,un=p.type==="sporgsmal"&&qstatus(p)==="ubesvaret";
+  const last=commentsOf(p.id).reduce((a,c)=>Math.max(a,c.at),p.at);
+  return `<a class="thread" href="#post-${esc(p.id)}"><div class="cnt ${un?"un":""}"><b>${n}</b><span>svar</span></div><div style="min-width:0"><div class="chips">${chipT(p)}<span class="chip plain">${esc(TM[topicOf(p)]||"Andet")}</span>${formChip(p)}${(p.dests||[]).slice(0,2).map(c=>`<span class="chip plain">${esc(dname(c))}</span>`).join("")}${statusChip(p)}</div><h3>${esc(p.title)}</h3><span class="small muted">${esc(nameOf(p.by))} · senest ${ago(last)}</span></div></a>`;
+}
+const emptyBox=(text,btn)=>`<div class="empty"><p>${esc(text)}</p>${btn||""}</div>`;
+const askBtn=(type,dest,label)=>`<button data-act="new" data-type="${type}" data-dest="${dest||""}">${label||"Opret"}</button>`;
+
+/* ---------- Strøm (forside) ---------- */
+function score(p){
+  const me=S.me||{};let s=0,why="";const hrs=(Date.now()-p.at)/36e5;s+=3/(1+hrs/48);
+  const hit=(p.dests||[]).find(d=>(me.follows||[]).includes(d));if(hit){s+=2;why="Fordi du følger "+dname(hit)}
+  const vis=(p.dests||[]).find(d=>(me.visited||[]).includes(d));if(vis&&!hit){s+=1.5;why="Fordi du har været i "+dname(vis)}
+  const tr=upcoming().find(t=>(p.dests||[]).some(d=>t.dests.includes(d)));if(tr){s+=2.5;why="Fordi du skal til "+tr.dests.map(dname).join(", ")}
+  if(p.type==="sporgsmal"&&qstatus(p)==="ubesvaret"){s+=1.5;if(!why)why="Spørgsmål der mangler svar"}
+  return{p,s,why};
+}
+function valueProps(){
+  return `<div class="props"><div class="prop"><div class="n" style="background:var(--teal)">1</div><h3>Spørg dem, der har været der</h3><p>Få svar fra rejsende med egne oplevelser. Hvert tip viser, hvornår det blev oplevet.</p></div><div class="prop"><div class="n" style="background:var(--coral)">2</div><h3>Find rejsekammerater</h3><p>Læg din rejse ind. Flokka viser, hvem der skal samme sted på samme tid.</p></div><div class="prop"><div class="n" style="background:#3F5FA8">3</div><h3>Viden du kan finde igen</h3><p>Forum ordnet efter land og emne. Svarene forsvinder ikke ned i en strøm.</p></div></div>`;
+}
+function promiseRow(){
+  return `<section class="promise" aria-label="Vores løfter"><div><i>1</i><b>Ingen algoritme</b>Du ser det, du følger. Vi forklarer, hvorfor et opslag vises.</div><div><i>2</i><b>Ægte mennesker</b>Ingen falske profiler, likes eller notifikationer.</div><div><i>3</i><b>Findes igen</b>Forum ordnet efter land og emne. Svar forsvinder ikke i en strøm.</div><div><i>4</i><b>Rejsekammerater</b>Match på rute og dato med folk, der skal samme vej.</div></section>`;
+}
+function pledges(){
+  return `<section class="card" style="margin-bottom:20px"><h2 style="font-size:22px">Vores løfter</h2><ul class="pledge"><li><i>1</i><span><b>Ingen algoritme, der holder dig fast.</b> Du ser det, du selv følger, og vi fortæller, hvorfor et opslag vises. Vælg Seneste, hvis du vil have ren kronologi.</span></li><li><i>2</i><span><b>Ingen endeløs scroll, streaks eller point.</b> Siden belønner ikke antal opslag eller tid brugt. Nyttighed er signalet.</span></li><li><i>3</i><span><b>Ægte mennesker.</b> Ingen falske medlemmer, opslag, likes eller notifikationer. Alt er skrevet af rejsende, der står inde for det.</span></li><li><i>4</i><span><b>Du bestemmer.</b> Skjul din profil, slå forslag fra, eksportér dine data eller slet din konto.</span></li></ul></section>`;
+}
+function whyTable(){
+  return `<section class="card flat" style="margin-bottom:20px"><h2 style="font-size:21px">Hvorfor ikke bare en Facebook-gruppe?</h2><div style="overflow-x:auto"><table class="vs"><tr><th></th><th>På Flokka</th><th>I en stor gruppe</th></tr><tr><td>Finde et gammelt svar</td><td>Søgbart forum efter land og emne</td><td>Begravet i strømmen</td></tr><tr><td>Finde følge</td><td>Match på rute og dato</td><td>Skriv et opslag og vent</td></tr><tr><td>Hvad du ser</td><td>Det du følger, og vi forklarer hvorfor</td><td>En algoritme vælger og vil holde dig fast</td></tr><tr><td>Dit rejsepas</td><td>Dine lande samlet ét sted</td><td>Spredt over opslag</td></tr></table></div></section>`;
+}
+function checklist(){
+  const m=S.me;if(!m||!m.onboarded)return"";
+  const steps=[["Vælg de lande, du har været i eller vil til",(m.visited||[]).length||(m.wish||[]).length||(m.follows||[]).length,"#profil","Vælg lande"],["Læg din næste rejse ind",myTrips().length,"#rejser","Ny rejse"],["Bidrag med et svar, et tip eller en opdatering",S.posts.some(p=>p.by===S.uid)||S.comments.some(c=>c.by===S.uid),"#forum","Gå til forum"]];
+  if(steps.every(s=>s[1]))return"";
+  return `<section class="card" style="margin-bottom:16px"><h2 style="font-size:21px">Kom godt i gang</h2><ul class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><i>${s[1]?"✓":""}</i><span>${s[0]}</span>${s[1]?"":`<a class="btn sec" style="margin-left:auto;min-height:40px;padding:0 14px" href="${s[2]}">${s[3]}</a>`}</li>`).join("")}</ul></section>`;
+}
+function tripBanner(){
+  const t=upcoming()[0];if(!t)return"";
+  const d=daysTo(t.from),mt=matchesFor(t),n=mt.people.length+mt.posts.length;
+  return `<section class="card tripcard" style="margin-bottom:16px"><div class="row between"><div><span class="chip">${d>0?"Om "+d+" "+(d===1?"dag":"dage"):"Du er på rejse"}</span><h2 style="margin:8px 0 4px">${esc(t.dests.map(dname).join(" og "))}</h2><span style="opacity:.85">${fmtDate(t.from)} til ${fmtDate(t.to)}</span></div><a class="btn sec" href="#rejser">Din rejse</a></div><p style="margin:12px 0 0">${n?`${n} ${n===1?"rejsekammerat matcher":"rejsekammerater matcher"} din rejse. <a href="#rejser">Se hvem</a>`:"Ingen matcher endnu. Du kan søge en rejsekammerat fra din rejse."}</p></section>`;
+}
+function composer(){
+  const m=S.me;
+  return `<form class="card composer" id="uform" style="margin-bottom:16px" novalidate>${avatar(S.uid,m&&m.onboarded?m.name:"?")}<div style="flex:1;min-width:0"><label for="ub" class="sr">Hvad vil du dele?</label><textarea id="ub" maxlength="600" placeholder="Hvad sker der på din rejse, eller hvad vil du vide?"></textarea><div class="errtxt" id="uerr" hidden>Skriv mindst tre tegn.</div>
+  <div class="row nw extra"><div class="grow" style="min-width:150px"><label for="ud" class="sr">Land (valgfrit)</label><input id="ud" data-dl="1" autocomplete="off" role="combobox" aria-autocomplete="list" placeholder="Land (valgfrit)"></div><button type="submit">Del</button></div>
+  <div class="quick"><button type="button" class="sec" data-act="new" data-type="sporgsmal">Stil et spørgsmål</button><button type="button" class="sec" data-act="new" data-type="tip">Del et tip</button><button type="button" class="sec" data-act="new" data-type="rejsefaelle">Find rejsekammerat</button></div></div></form>`;
+}
+function vHome(){
+  const m=S.me,member=m&&m.onboarded;
+  const base=visPosts().filter(p=>p.type!=="rejsefaelle"||compActive(p));
+  let list;
+  const personal=member&&((m.follows||[]).length||(m.visited||[]).length||upcoming().length);
+  if(S.tab==="foryou"&&personal)list=base.map(score).sort((a,b)=>b.s-a.s);
+  else list=base.slice().sort((a,b)=>b.at-a.at).map(p=>({p,why:""}));
+  const hero=!member?`<section class="hero" style="background-image:url(${heroUri})"><svg class="route" viewBox="0 0 300 200" fill="none" aria-hidden="true"><path d="M10 170C60 150 70 90 130 100S210 40 290 30" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="10" cy="170" r="9" fill="#F5B83D"/><circle cx="130" cy="100" r="9" fill="#fff"/><circle cx="290" cy="30" r="12" fill="#C73E1D"/></svg><span class="eyebrow">Ægte mennesker · Ægte relationer · Ægte eventyr</span><h1>Det perfekte sted for dig, der selv planlægger din rejse.</h1><p>Spørg dem, der har været der. Find rejsekammerater på din rute. Ingen algoritme prøver at holde dig fast, og alt er skrevet af rejsende. Du kan læse uden profil.</p><div class="row"><button class="coral" data-act="onboard">Opret profil</button><a class="btn sec" href="#forum">Se forum</a></div></section>${formStrip()}${promiseRow()}`:"";
+  const tabs=member?`<div class="tabs" role="tablist" aria-label="Strøm"><button role="tab" aria-selected="${S.tab==="foryou"}" data-act="tab" data-v="foryou">For dig</button><button role="tab" aria-selected="${S.tab==="latest"}" data-act="tab" data-v="latest">Seneste</button></div>`:`<h2>Seneste fra fællesskabet</h2>`;
+  const note=S.tab==="foryou"&&member&&!personal?`<p class="banner info">Du ser de seneste opslag, indtil du følger lande eller lægger en rejse ind. <a href="#profil">Vælg lande</a></p>`:"";
+  const shown=list.slice(0,S.limit);
+  const empty=emptyBox("Her er stille endnu, og det er medlemmerne, der fylder Flokka. Start med en kort opdatering eller et tip, du selv ville have villet have før din sidste rejse.");
+  const feed=!S.loaded.posts?`<div class="feed"><div class="skel"></div><div class="skel"></div></div>`:list.length?`<div class="feed">${shown.map(x=>postCard(x.p,x.why)).join("")}</div>${list.length>S.limit?`<p style="text-align:center;margin-top:16px"><button class="sec" data-act="more">Vis flere (${list.length-S.limit})</button></p>`:""}`:empty;
+  const algo=S.tab==="foryou"&&personal?`<p class="small muted" style="margin:-6px 0 14px">Sorteret efter de lande og rejser, du selv har valgt, og nyere opslag først. Ingen skjult optimering. Vælg Seneste for ren kronologi.</p>`:"";
+  return hero+(member?composer()+formStrip()+tripBanner()+checklist():composer())+tabs+algo+note+feed;
+}
+function vAsideHome(){
+  const m=S.me||{};
+  const un=visPosts().filter(p=>p.type==="sporgsmal"&&qstatus(p)==="ubesvaret"&&p.by!==S.uid).sort((a,b)=>b.at-a.at);
+  const rel=m.invites!==false&&(m.visited||[]).length?un.filter(p=>(p.dests||[]).some(d=>m.visited.includes(d))):[];
+  const help=(rel.length?rel:un).slice(0,3);
+  const comp=visPosts().filter(compActive).sort((a,b)=>b.at-a.at).slice(0,3);
+  let h=`<section class="card flat"><h3>${rel.length?"Du kan hjælpe":"Mangler svar"}</h3>${rel.length?`<p class="small muted">Spørgsmål fra lande, du har været i. Du kan slå forslag fra under din profil.</p>`:""}${help.length?help.map(p=>`<p style="margin-bottom:10px"><a href="#post-${esc(p.id)}">${esc(p.title)}</a><br><span class="small muted">${p.dests.map(dname).join(", ")||"Generelt"}</span></p>`).join(""):`<p class="small muted">Alle spørgsmål har fået svar lige nu.</p>`}</section>`;
+  h+=`<section class="card flat"><h3>Nye rejsekammerat-opslag</h3>${comp.length?comp.map(p=>`<p style="margin-bottom:10px"><a href="#post-${esc(p.id)}">${esc(p.title)}</a><br><span class="small muted">${fmtDate(p.cp.from)} til ${fmtDate(p.cp.to)}</span></p>`).join(""):`<p class="small muted">Ingen aktive opslag.</p>`}<a href="#rejsekammerater">Se alle rejsekammerater</a></section>`;
+  const pct=answered48();if(pct!==null)h+=`<section class="card flat"><h3>Fællesskabet</h3><p class="small muted" style="margin:0">${pct} % af spørgsmål ældre end 48 timer fik svar fra et andet medlem inden for 48 timer. Målet er 70 %.</p></section>`;
+  return h;
+}
+
+/* ---------- Forum ---------- */
+function matchQ(p,toks){
+  const hay=norm(p.title+" "+p.body+" "+(p.dests||[]).map(c=>DM[c]?DM[c].keys.join(" "):"").join(" ")+" "+(p.route?(p.route.stops||[]).map(s=>s.place).join(" "):""));
+  return toks.every(t=>hay.includes(t));
+}
+function vForum(slug){
+  const f=S.f,toks=norm(S.q).split(/\s+/).filter(Boolean);
+  const all=visPosts().filter(p=>["sporgsmal","tip","rute","oplevelse"].includes(p.type));
+  const cnt={};all.forEach(p=>cnt[topicOf(p)]=(cnt[topicOf(p)]||0)+1);
+  let list=all.slice();
+  if(slug&&TM[slug])list=list.filter(p=>topicOf(p)===slug);
+  if(f.type==="ubesvaret")list=list.filter(p=>p.type==="sporgsmal"&&qstatus(p)==="ubesvaret");else if(f.type)list=list.filter(p=>p.type===f.type);
+  if(f.dest)list=list.filter(p=>(p.dests||[]).includes(f.dest));
+  if(f.form)list=list.filter(p=>postForm(p)===f.form);
+  if(toks.length)list=list.filter(p=>matchQ(p,toks));
+  list.sort((a,b)=>f.sort==="top"?(helpfulCount("p:"+b.id)+commentsOf(b.id).length)-(helpfulCount("p:"+a.id)+commentsOf(a.id).length)||b.at-a.at:b.at-a.at);
+  const active=[...new Set(all.flatMap(p=>p.dests||[]))].sort((a,b)=>dname(a).localeCompare(dname(b),"da"));
+  const tp=[["","Alle"],["sporgsmal","Spørgsmål"],["tip","Tips"],["rute","Ruter"],["oplevelse","Oplevelser"],["ubesvaret","Ubesvarede"]];
+  const topics=`<div class="topics">${TOPICS.map(([k,l],i)=>`<a class="topic" href="#forum-${k}" ${slug===k?'aria-current="page"':""}><i style="background:${grad(k)[0]}">${esc(l.charAt(0))}</i>${esc(l)}${cnt[k]?`<small>${cnt[k]}</small>`:""}</a>`).join("")}</div>`;
+  const filters=`<div class="card flat" style="margin-bottom:16px"><div class="row" style="margin-bottom:10px">${tp.map(([v,l])=>`<button class="chip" aria-pressed="${f.type===v}" data-act="ftype" data-v="${v}">${l}</button>`).join("")}</div><div class="row"><div class="grow"><label for="fd">Land</label><select id="fd" data-fs="dest"><option value="">Alle lande</option>${active.map(c=>`<option value="${c}" ${f.dest===c?"selected":""}>${esc(dname(c))}</option>`).join("")}</select></div><div class="grow"><label for="ff">Rejsetype</label><select id="ff" data-fs="form"><option value="">Alle rejsetyper</option>${STYLES.map(l=>`<option ${f.form===l?"selected":""}>${esc(l)}</option>`).join("")}</select></div><div class="grow"><label for="fsrt">Sortér</label><select id="fsrt" data-fs="sort"><option value="new" ${f.sort==="new"?"selected":""}>Seneste</option><option value="top" ${f.sort==="top"?"selected":""}>Mest nyttige</option></select></div></div></div>`;
+  const people=toks.length?Object.entries(S.members).filter(([id,m])=>m.visible!==false&&m.onboarded&&toks.every(t=>norm(m.name).includes(t))):[];
+  const head=slug&&TM[slug]?TM[slug]:"Forum";
+  return `<div class="row between"><div><h1 style="margin-bottom:4px">${esc(head)}</h1><p class="muted" style="margin:0">Spørgsmål, tips og ruter, ordnet efter emne og land. Her kan du finde svaret igen om to år.</p></div><button data-act="new" data-type="sporgsmal">Ny tråd</button></div>
+  <form id="fsearch" class="row nw" style="margin:16px 0" role="search"><label class="sr" for="fq">Søg i forum</label><input id="fq" type="search" value="${esc(S.q)}" placeholder="Søg i forum, fx “Chiang Mai” eller “visum”"><button type="submit">Søg</button></form>
+  ${topics}${slug?`<p><a href="#forum">Vis alle emner</a></p>`:""}${filters}
+  ${people.length?`<section class="card flat" style="margin-bottom:16px"><h3>Medlemmer</h3>${people.map(([id,m])=>`<p style="margin:0 0 6px"><a href="#medlem-${esc(id)}">${esc(m.name)}</a></p>`).join("")}</section>`:""}
+  <p class="muted" aria-live="polite">${list.length} ${list.length===1?"tråd":"tråde"}${S.q?` for “${esc(S.q)}”`:""}</p>
+  ${!S.loaded.posts?`<div class="skel"></div>`:list.length?`<div class="threads">${list.slice(0,S.limit).map(threadRow).join("")}</div>${list.length>S.limit?`<p style="text-align:center;margin-top:16px"><button class="sec" data-act="more">Vis flere (${list.length-S.limit})</button></p>`:""}`:emptyBox(S.q||f.type||f.dest||f.form||slug?"Ingen tråde matcher. Prøv et bredere filter, eller stil spørgsmålet selv.":"Forum er tomt endnu. Stil det første spørgsmål, eller del et tip.",`<button data-act="new" data-type="sporgsmal">Stil et spørgsmål</button>`)}`;
+}
+
+
+/* ---------- Rejsetyper ---------- */
+function formCounts(){
+  const c={};FORMS.forEach(f=>c[f[1]]={p:0,m:0,k:0});
+  visPosts().forEach(p=>{const l=postForm(p);if(c[l]){if(p.type==="rejsefaelle"){if(compActive(p))c[l].k++}else c[l].p++}});
+  Object.values(S.members).forEach(m=>{if(m.onboarded&&m.visible!==false&&c[m.style])c[m.style].m++});
+  return c;
+}
+function formTile(f,c){const n=c?(c.p+c.k+c.m):0;return `<a class="ftile" style="--c1:${f[3]};--c2:${f[4]};--scene:url(${sceneUri(f[3],f[4],f[0])})" href="#rejsetype-${f[0]}"><b>${esc(f[1])}</b><span>${esc(f[2])}</span>${c?`<small>${n?n+" "+(n===1?"bidrag":"bidrag"):"Vær den første"}</small>`:""}</a>`}
+function formStrip(){
+  return `<div class="row between" style="margin:2px 0 8px"><h2 style="font-size:20px;margin:0">Rejsetyper</h2><a href="#rejsetyper">Se alle</a></div><nav class="fstrip" aria-label="Rejsetyper">${FORMS.map(f=>`<a class="fchip" style="--c1:${f[3]};--c2:${f[4]}" href="#rejsetype-${f[0]}"><i></i>${esc(f[1])}</a>`).join("")}</nav>`;
+}
+function vForms(){
+  const c=formCounts();
+  return `<h1>Rejsetyper</h1><p class="muted" style="max-width:56ch">Hvordan rejser du? Find dem, der rejser på samme måde, og læs deres erfaringer. Ingen skal vælge, og du kan sagtens rejse på flere måder.</p><div class="fgrid">${FORMS.map(f=>formTile(f,c[f[1]])).join("")}</div>`;
+}
+function vForm(key){
+  const f=FK[key];if(!f)return vNotFound();
+  const l=f[1],all=visPosts(),ps=all.filter(p=>p.type!=="rejsefaelle"&&postForm(p)===l).sort((a,b)=>b.at-a.at);
+  const ks=all.filter(p=>p.type==="rejsefaelle"&&postForm(p)===l&&compActive(p)).sort((a,b)=>b.at-a.at);
+  const ms=Object.entries(S.members).filter(([id,m])=>m.onboarded&&m.visible!==false&&m.style===l);
+  const dc={};ps.concat(ks).forEach(p=>(p.dests||[]).forEach(d=>dc[d]=(dc[d]||0)+1));
+  const top=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]).slice(0,8);
+  return `<nav class="crumbs"><a href="#rejsetyper">Rejsetyper</a> › ${esc(l)}</nav>
+  <section class="fhead" style="--c1:${f[3]};--c2:${f[4]};--scene:url(${sceneUri(f[3],f[4],f[0],1200,420)})"><h1>${esc(l)}</h1><p>${esc(f[2])}. Her samles tråde, ruter og rejsekammerater fra dem, der rejser på den måde.</p><div class="row"><button class="coral" data-act="new" data-type="sporgsmal" data-form="${esc(l)}">Stil et spørgsmål</button><button class="sec" data-act="new" data-type="rejsefaelle" data-form="${esc(l)}">Søg rejsekammerat</button></div></section>
+  ${top.length?`<div class="row" style="gap:8px;margin-bottom:16px"><span class="small muted">Populære steder:</span>${top.map(d=>`<a class="chip plain" href="#dest-${d}">${esc(dname(d))}</a>`).join("")}</div>`:""}
+  <h2>Erfaringer</h2>${ps.length?`<div class="threads">${ps.slice(0,10).map(threadRow).join("")}</div>`:emptyBox("Ingen har skrevet om "+l.toLowerCase()+" endnu. Del et tip eller en rute, så er du den første.",`<button data-act="new" data-type="tip" data-form="${esc(l)}">Del et tip</button>`)}
+  ${ks.length?`<h2 style="margin-top:26px">Søger rejsekammerat</h2><div class="feed">${ks.slice(0,5).map(p=>postCard(p)).join("")}</div>`:""}
+  ${ms.length?`<h2 style="margin-top:26px">Medlemmer</h2><div class="card flat">${ms.slice(0,12).map(([id,m])=>`<div class="match">${avatar(id,m.name,"s")}<div class="grow"><a href="#medlem-${esc(id)}">${esc(m.name)}</a></div></div>`).join("")}</div>`:""}
+  <p style="margin-top:22px"><button class="sec" data-act="fform" data-v="${esc(l)}">Se alt om ${esc(l.toLowerCase())} i forum</button></p>`;
+}
+
+/* ---------- Destinationer ---------- */
+function vDests(){
+  const cnt={};visPosts().forEach(p=>(p.dests||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  const act=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const q=norm(S.dq||"");const all=DEST.filter(d=>!q||d.keys.some(k=>k.includes(q)));
+  const tile=(c,n)=>{const g=grad(c);return `<a class="dtile" style="--c1:${g[0]};--c2:${g[1]};--scene:url(${sceneUri(g[0],g[1],c)})" href="#dest-${c}"><em aria-hidden="true">${c}</em><b>${esc(dname(c))}</b><span>${n} ${n===1?"opslag":"opslag"}</span></a>`};
+  return `<h1>Destinationer</h1><div class="field"><label for="dq">Find en destination</label><p class="hint">Søg på dansk, svensk eller norsk navn, fx København, Köpenhamn eller Copenhagen.</p><input id="dq" data-dq value="${esc(S.dq||"")}" autocomplete="off"></div>
+  <h2>Med aktivitet</h2>${act.length?`<div class="dgrid" style="margin-bottom:28px">${act.map(c=>tile(c,cnt[c])).join("")}</div>`:emptyBox("Ingen destinationer har indhold endnu. En destination dukker op, når et medlem skriver om den.")}
+  <h2>Alle lande</h2>${all.length?REGORDER.map(r=>{const l=all.filter(d=>regionOf(d.code)===r);return l.length?`<div class="regh"><h3>${esc(r)}</h3><small>${l.length}</small></div><div class="dgrid">${l.map(d=>`<a class="dtile quiet" href="#dest-${d.code}"><b style="font-size:17px">${esc(d.da)}</b></a>`).join("")}</div>`:""}).join(""):"<span class='muted'>Ingen match</span>"}`;
+}
+function vDest(code){
+  const d=DM[code];if(!d)return vNotFound();
+  const m=S.me||{};const all=visPosts().filter(p=>(p.dests||[]).includes(code)&&(p.type!=="rejsefaelle"||compActive(p)));
+  const tabs=[["overblik","Overblik"],["sporgsmal","Spørgsmål"],["tip","Tips"],["rute","Ruter"],["rejsefaelle","Rejsekammerater"],["rejsende","Rejsende"]];
+  let body="";
+  if(S.dtab==="overblik"){const un=all.filter(p=>p.type==="sporgsmal"&&qstatus(p)==="ubesvaret");body=(un.length?`<h2>Ubesvarede spørgsmål</h2><div class="feed">${un.slice(0,3).map(p=>postCard(p)).join("")}</div>`:"")+`<h2 style="margin-top:22px">Seneste bidrag</h2>`+(all.length?`<div class="feed">${all.sort((a,b)=>b.at-a.at).slice(0,8).map(p=>postCard(p)).join("")}</div>`:emptyBox(`Ingen har skrevet om ${d.da} endnu. Du kan være den første med et spørgsmål eller et tip.`,askBtn("sporgsmal",code,"Stil et spørgsmål")))}
+  else if(S.dtab==="rejsende"){const ppl=Object.entries(S.members).filter(([id,x])=>x.visible!==false&&x.onboarded&&(x.visited||[]).includes(code));body=ppl.length?ppl.map(([id,x])=>`<div class="card flat row" style="margin-bottom:8px">${avatar(id,x.name)}<a href="#medlem-${esc(id)}">${esc(x.name)}</a></div>`).join(""):emptyBox("Ingen synlige medlemmer har markeret, at de har været her.")}
+  else{const l=all.filter(p=>p.type===S.dtab).sort((a,b)=>b.at-a.at);body=l.length?`<div class="feed">${l.map(p=>postCard(p)).join("")}</div>`:emptyBox("Intet her endnu.",askBtn(S.dtab,code,"Opret opslag"))}
+  const on=k=>(m[k]||[]).includes(code),g=grad(code);
+  return `<nav class="crumbs" aria-label="Brødkrumme"><a href="#strom">Strøm</a> › <a href="#destinationer">Destinationer</a> › ${esc(d.da)}</nav>
+  <section class="fhead" style="--c1:${g[0]};--c2:${g[1]};--scene:url(${sceneUri(g[0],g[1],code,1200,420)})"><h1 style="margin-bottom:12px">${esc(d.da)}</h1><div class="row"><button class="${on("follows")?"on":"sec"}" data-act="dlist" data-k="follows" data-id="${code}" aria-pressed="${on("follows")}">${on("follows")?"Følger":"Følg"}</button><button class="${on("visited")?"on":"sec"}" data-act="dlist" data-k="visited" data-id="${code}" aria-pressed="${on("visited")}">Jeg har været her</button><button class="${on("wish")?"on":"sec"}" data-act="dlist" data-k="wish" data-id="${code}" aria-pressed="${on("wish")}">Vil derhen</button><button class="coral" data-act="new" data-type="sporgsmal" data-dest="${code}">Stil spørgsmål</button></div></section>
+  <div class="tabs" role="tablist">${tabs.map(([v,l])=>`<button role="tab" aria-selected="${S.dtab===v}" data-act="dtab" data-v="${v}">${l}</button>`).join("")}</div>${body}`;
+}
+function vNotFound(){return `<h1>Siden findes ikke</h1><p>Opslaget er måske slettet eller skjult.</p><a class="btn" href="#strom">Til strømmen</a>`}
+
+/* ---------- Opslag ---------- */
+function postDetail(id){
+  const p=postById(id);
+  if(!S.loaded.posts)return `<div class="skel"></div>`;
+  if(!p||(p.status==="hidden"&&p.by!==S.uid&&!S.isMod)||(p.by!==S.uid&&blocked(p.by)))return vNotFound();
+  const mine=p.by===S.uid,cs=commentsOf(p.id);
+  const kp="p:"+p.id,upd=p.type==="opdatering";
+  let det="";
+  if(p.type==="tip"&&p.tip&&p.tip.month)det=`<dl class="kv"><dt>Oplevet</dt><dd>${esc(fmtMonth(p.tip.month))}</dd></dl>`;
+  if(p.type==="oplevelse"&&p.tip&&p.tip.month)det=`<dl class="kv"><dt>Oplevet</dt><dd>${esc(fmtMonth(p.tip.month))}</dd></dl>`;
+  if(p.type==="rute"&&p.route){const r=p.route,nights=(r.stops||[]).reduce((a,s)=>a+(+s.nights||0),0);
+    det=`<dl class="kv"><dt>Varighed</dt><dd>${r.days} dage${nights?` (stop summerer til ${nights} nætter${Math.abs(nights-r.days)>1?", afviger fra varigheden":""})`:""}</dd>${r.transport?`<dt>Transport</dt><dd>${esc(r.transport)}</dd>`:""}${r.budget?`<dt>Budget</dt><dd>ca. ${esc(money(r.budget.amount,r.budget.cur))} ${esc(r.budget.unit)}</dd>`:""}</dl>
+    <h3 style="margin-top:14px">Stop</h3><ol class="stops">${(r.stops||[]).map(s=>`<li><div><b>${esc(s.place)}</b>${s.nights?` · ${s.nights} ${+s.nights===1?"nat":"nætter"}`:""}${s.notes?`<br><span class="muted">${esc(s.notes)}</span>`:""}</div></li>`).join("")}</ol>`}
+  if(p.type==="rejsefaelle"&&p.cp){const c=p.cp;det=`<dl class="kv"><dt>Periode</dt><dd>${fmtDate(c.from)} til ${fmtDate(c.to)}${c.flex?" (fleksibel)":""}</dd><dt>Søger følge til</dt><dd>${esc(c.purpose)}</dd>${c.style?`<dt>Rejseform</dt><dd>${esc(c.style)}</dd>`:""}${c.age?`<dt>Alder</dt><dd>${esc(c.age)}</dd>`:""}<dt>Status</dt><dd>${compActive(p)?"Aktiv":"Udløbet eller lukket"}</dd></dl><p class="banner info small" style="margin-top:12px">Mød aldrig nogen første gang på et privat sted, og send aldrig penge til fremmede. Kontakt sker kun her på Flokka.</p>`}
+  const top=cs.filter(c=>!c.parent);
+  const sorted=top.slice().sort((a,b)=>(p.acceptedId===a.id?-1:0)-(p.acceptedId===b.id?-1:0)||(S.csort==="help"?helpfulCount("c:"+b.id)-helpfulCount("c:"+a.id):0)||a.at-b.at);
+  const cm=c=>{const acc=p.acceptedId===c.id,rep=!!c.parent;return `<div class="comment${rep?" reply":""}${acc?" acc":""}" id="c-${esc(c.id)}"><div class="row" style="gap:10px">${avatar(c.by,nameOf(c.by),"s")}<span><a href="#medlem-${esc(c.by)}"><b>${esc(nameOf(c.by))}</b></a> <span class="small muted">· ${timeEl(c.at)}</span> ${acc?'<span class="chip ok">Accepteret svar</span>':""}</span></div><p class="body-text" style="margin:8px 0 4px" lang="${esc(c.lang||p.lang||"da")}">${esc(c.body)}</p><div class="row" style="gap:4px"><button class="txt ${iHelpful("c:"+c.id)?"on":""}" data-act="help" data-k="c:${esc(c.id)}" aria-pressed="${iHelpful("c:"+c.id)}">Nyttigt · ${helpfulCount("c:"+c.id)}</button>${!rep?`<button class="txt" data-act="reply" data-id="${esc(c.id)}">Svar</button>`:""}${p.type==="sporgsmal"&&mine&&!rep?`<button class="txt" data-act="accept" data-id="${esc(c.id)}">${acc?"Fjern markering":"Marker som svar"}</button>`:""}${c.by===S.uid?`<button class="txt" data-act="delc" data-id="${esc(c.id)}">Slet</button>`:`<button class="txt" data-act="report" data-t="comment" data-id="${esc(c.id)}">Rapportér</button>`}</div><div id="rf-${esc(c.id)}"></div></div>`};
+  const thread=sorted.map(c=>cm(c)+cs.filter(r=>r.parent===c.id).sort((a,b)=>a.at-b.at).map(cm).join("")).join("");
+  const rel=visPosts().filter(x=>x.id!==p.id&&x.type!=="opdatering"&&(x.dests||[]).some(d=>(p.dests||[]).includes(d))).sort((a,b)=>b.at-a.at).slice(0,3);
+  const fromForum=["sporgsmal","tip","rute","oplevelse"].includes(p.type);
+  return `<nav class="crumbs" aria-label="Brødkrumme"><a href="${fromForum?"#forum":p.type==="rejsefaelle"?"#rejsekammerater":"#strom"}">${fromForum?"Forum":p.type==="rejsefaelle"?"Rejsekammerater":"Strøm"}</a>${(p.dests||[]).length?` › <a href="#dest-${p.dests[0]}">${esc(dname(p.dests[0]))}</a>`:""}</nav>
+  ${p.status==="hidden"?`<p class="banner">Dette opslag er skjult af en moderator og kun synligt for dig og moderatorer.</p>`:""}
+  <article class="card"><div class="row" style="gap:6px;margin-bottom:8px">${chipT(p)}${fromForum?`<span class="chip plain">${esc(TM[topicOf(p)]||"Andet")}</span>`:""}${chipsD(p)}${statusChip(p)}</div>${upd?`<h1 class="sr">Opdatering</h1>`:`<h1>${esc(p.title)}</h1>`}
+  <div class="row" style="gap:12px;margin-bottom:14px">${avatar(p.by,nameOf(p.by))}<span><a href="#medlem-${esc(p.by)}"><b>${esc(nameOf(p.by))}</b></a><br><span class="small muted">${timeEl(p.at)}${p.edited?" · Redigeret":""} · ${esc(LANGS[p.lang]||"Dansk")}</span></span></div>
+  ${p.body?`<p class="body-text" style="${upd?"font-size:20px":""}" lang="${esc(p.lang||"da")}">${esc(p.body)}</p>`:""}${det}
+  <div class="row" style="margin-top:16px;gap:8px"><button class="${iHelpful(kp)?"on":"sec"}" data-act="help" data-k="${kp}" aria-pressed="${iHelpful(kp)}">Nyttigt · ${helpfulCount(kp)}</button><button class="${saved(p.id)?"on":"sec"}" data-act="save" data-id="${esc(p.id)}" aria-pressed="${saved(p.id)}">${saved(p.id)?"Gemt":"Gem"}</button><button class="sec" data-act="share" data-id="${esc(p.id)}">Del link</button>${mine?`${upd?"":`<button class="sec" data-act="edit" data-id="${esc(p.id)}">Redigér</button>`}${p.type==="rejsefaelle"?`<button class="sec" data-act="${p.status==="closed"?"reopen":"close"}" data-id="${esc(p.id)}">${p.status==="closed"?"Åbn igen":"Luk opslag"}</button><button class="sec" data-act="extend" data-id="${esc(p.id)}">Forlæng</button>`:""}<button class="danger" data-act="delp" data-id="${esc(p.id)}">Slet</button>`:`<button class="txt" data-act="report" data-t="post" data-id="${esc(p.id)}">Rapportér</button>`}${p.type==="rejsefaelle"&&!mine&&compActive(p)?`<button class="coral" data-act="contact" data-id="${esc(p.by)}" data-post="${esc(p.id)}">Skriv til ${esc(nameOf(p.by).split(" ")[0])}</button>`:""}</div></article>
+  <section style="margin-top:22px" aria-labelledby="svt"><div class="row between"><h2 id="svt">${p.type==="sporgsmal"?"Svar":"Kommentarer"} (${cs.length})</h2>${top.length>1?`<div><label for="cs" class="sr">Sortér</label><select id="cs" data-csort style="width:auto"><option value="new" ${S.csort==="new"?"selected":""}>Seneste</option><option value="help" ${S.csort==="help"?"selected":""}>Nyttige</option></select></div>`:""}</div>
+  <div class="card flat">${thread||`<p class="muted" style="margin:0">${p.type==="sporgsmal"?"Ingen har svaret endnu. Hvis du har været der, kan dit svar hjælpe.":"Ingen kommentarer endnu."}</p>`}</div>
+  <form class="card flat" id="cform" data-post="${esc(p.id)}" style="margin-top:12px" novalidate><div class="field"><label for="cbody">${p.type==="sporgsmal"?"Dit svar":"Din kommentar"}</label><p class="hint">Del det, du selv har oplevet. Skriv gerne kort.</p><textarea id="cbody" maxlength="3000"></textarea><div class="errtxt" id="cerr" hidden>Skriv mindst fem tegn.</div></div><button type="submit">Send ${p.type==="sporgsmal"?"svar":"kommentar"}</button></form></section>
+  ${rel.length?`<section style="margin-top:22px"><h2>Relateret</h2><div class="feed">${rel.map(x=>postCard(x)).join("")}</div></section>`:""}`;
+}
+
+/* ---------- Rejsekammerater ---------- */
+function peopleCard(x){
+  return `<div class="match">${avatar(x.id,x.m.name)}<div class="grow"><a href="#medlem-${esc(x.id)}"><b>${esc(x.m.name)}</b></a><br><span class="small muted">${esc(x.t.dests.map(dname).join(", "))} · ${fmtDate(x.t.from)} til ${fmtDate(x.t.to)}${x.m.style?" · "+esc(x.m.style):""}</span></div><button class="sec" data-act="contact" data-id="${esc(x.id)}">Skriv til ${esc(x.m.name.split(" ")[0])}</button></div>`;
+}
+function vComp(){
+  const f=S.cf||{};
+  let l=visPosts().filter(compActive);
+  let ppl=Object.entries(S.members).filter(([id,m])=>id!==S.uid&&m.onboarded&&m.visible!==false&&!blocked(id)&&!(m.blocked||[]).includes(S.uid)).flatMap(([id,m])=>(m.trips||[]).filter(t=>t.to>=today()).map(t=>({id,m,t})));
+  if(f.dest){l=l.filter(p=>p.dests.includes(f.dest));ppl=ppl.filter(x=>x.t.dests.includes(f.dest))}
+  if(f.style){l=l.filter(p=>p.cp.style===f.style);ppl=ppl.filter(x=>x.m.style===f.style)}
+  if(f.from&&f.to){l=l.filter(p=>p.cp.from<=f.to&&p.cp.to>=f.from);ppl=ppl.filter(x=>x.t.from<=f.to&&x.t.to>=f.from)}
+  l.sort((a,b)=>b.at-a.at);ppl.sort((a,b)=>a.t.from.localeCompare(b.t.from));
+  const ds=[...new Set([...visPosts().filter(compActive).flatMap(p=>p.dests),...Object.values(S.members).flatMap(m=>(m.trips||[]).flatMap(t=>t.dests))])];
+  const mine=upcoming();let match="";
+  if(mine.length){const blocks=mine.map(t=>({t,mt:matchesFor(t)})).filter(x=>x.mt.people.length||x.mt.posts.length);
+    match=`<section class="card" style="margin-bottom:18px"><h2 style="font-size:22px">Matcher dine rejser</h2>${blocks.length?blocks.map(b=>`<h3 style="margin-top:12px">${esc(b.t.dests.map(dname).join(", "))} · ${fmtDate(b.t.from)} til ${fmtDate(b.t.to)}</h3>${b.mt.people.map(peopleCard).join("")}${b.mt.posts.map(p=>`<div class="match"><div class="grow"><a href="#post-${esc(p.id)}"><b>${esc(p.title)}</b></a><br><span class="small muted">${esc(nameOf(p.by))} · ${fmtDate(p.cp.from)} til ${fmtDate(p.cp.to)}</span></div><a class="btn sec" href="#post-${esc(p.id)}">Se opslag</a></div>`).join("")}`).join(""):`<p class="muted" style="margin:0">Ingen matcher endnu. Når andre lægger en rejse ind til samme sted og tid, dukker de op her.</p>`}</section>`}
+  else match=`<section class="card" style="margin-bottom:18px"><h2 style="font-size:22px">Sådan finder du rejsekammerater</h2><p>Læg din rejse ind, så viser Flokka, hvem der skal samme sted på samme tid. Du bestemmer selv, om andre kan se din rejse.</p><a class="btn coral" href="#rejser">Læg en rejse ind</a></section>`;
+  return `<div class="row between"><div><h1 style="margin-bottom:4px">Rejsekammerater</h1><p class="muted" style="margin:0">Find nogen at rejse med, helt eller delvist. Kontakt kræver, at modtageren accepterer.</p></div><button class="coral" data-act="new" data-type="rejsefaelle">Søg rejsekammerat</button></div><div style="height:16px"></div>${match}
+  <div class="card flat" style="margin-bottom:16px"><div class="row"><div class="grow"><label for="cd">Land</label><select id="cd" data-cf="dest"><option value="">Alle</option>${ds.map(c=>`<option value="${c}" ${f.dest===c?"selected":""}>${esc(dname(c))}</option>`).join("")}</select></div><div class="grow"><label for="cst">Rejseform</label><select id="cst" data-cf="style"><option value="">Alle</option>${STYLES.map(s=>`<option ${f.style===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div></div>
+  <div class="row" style="margin-top:8px"><div class="grow"><label for="cfrom">Fra</label><input type="date" id="cfrom" data-cf="from" value="${esc(f.from||"")}"></div><div class="grow"><label for="cto">Til</label><input type="date" id="cto" data-cf="to" value="${esc(f.to||"")}"></div></div></div>
+  <h2>Opslag fra rejsende (${l.length})</h2>${l.length?`<div class="feed">${l.map(p=>postCard(p)).join("")}</div>`:emptyBox("Ingen aktive opslag matcher. Opret dit eget, så andre kan finde dig.",`<button class="coral" data-act="new" data-type="rejsefaelle">Søg rejsekammerat</button>`)}
+  <h2 style="margin-top:24px">Medlemmer på vej (${ppl.length})</h2>${ppl.length?`<div class="card flat">${ppl.map(peopleCard).join("")}</div>`:`<p class="muted">Ingen medlemmer har delt kommende rejser endnu.</p>`}`;
+}
+
+/* ---------- Mine rejser ---------- */
+function vTrips(){
+  const m=S.me;
+  if(!m||!m.onboarded)return `<h1>Mine rejser</h1>${emptyBox("Opret en profil for at lægge din rejse ind og finde rejsekammerater.",`<button data-act="onboard">Opret profil</button>`)}`;
+  const ts=myTrips(),up=ts.filter(t=>t.to>=today()),past=ts.filter(t=>t.to<today()).reverse();
+  const card=t=>{const mt=matchesFor(t),d=daysTo(t.from),ended=t.to<today();
+    const un=visPosts().filter(p=>p.type==="sporgsmal"&&qstatus(p)==="ubesvaret"&&(p.dests||[]).some(c=>t.dests.includes(c))&&p.by!==S.uid).length;
+    return `<article class="card" style="margin-bottom:14px"><div class="row between"><div><span class="chip ${ended?"plain":"sun"}">${ended?"Afsluttet":d>0?"Om "+d+" "+(d===1?"dag":"dage"):"Du er på rejse"}</span> <span class="chip plain">${t.vis==="members"?"Synlig for medlemmer":"Kun for mig"}</span><h2 style="margin:8px 0 2px">${esc(t.dests.map(dname).join(", "))}</h2><span class="muted">${fmtDate(t.from)} til ${fmtDate(t.to)}</span>${t.note?`<p class="body-text small muted" style="margin:6px 0 0">${esc(t.note)}</p>`:""}</div><div class="row" style="gap:6px"><button class="txt" data-act="tedit" data-id="${esc(t.id)}">Redigér</button><button class="txt" data-act="tdel" data-id="${esc(t.id)}">Slet</button></div></div>
+    ${ended?`<p style="margin:14px 0 8px">Hjemme igen? Del det bedste, du lærte, så hjælper du den næste rejsende.</p><div class="row"><button data-act="new" data-type="tip" data-dest="${esc(t.dests[0])}">Del et tip</button><button class="sec" data-act="new" data-type="rute" data-dest="${esc(t.dests[0])}">Del din rute</button></div>`
+    :`<div class="row" style="margin-top:14px"><a class="btn sec" href="#dest-${esc(t.dests[0])}">${un?`${un} ubesvaret${un>1?"e":""} spørgsmål`:"Se "+esc(dname(t.dests[0]))}</a><button class="sec" data-act="new" data-type="sporgsmal" data-dest="${esc(t.dests[0])}">Stil et spørgsmål</button><button class="coral" data-act="tkam" data-id="${esc(t.id)}">Søg rejsekammerat</button></div>
+    <h3 style="margin-top:18px">Rejsekammerater på din rejse (${mt.people.length+mt.posts.length})</h3>${mt.people.length||mt.posts.length?mt.people.map(peopleCard).join("")+mt.posts.map(p=>`<div class="match"><div class="grow"><a href="#post-${esc(p.id)}"><b>${esc(p.title)}</b></a><br><span class="small muted">${esc(nameOf(p.by))} · ${fmtDate(p.cp.from)} til ${fmtDate(p.cp.to)}</span></div><a class="btn sec" href="#post-${esc(p.id)}">Se opslag</a></div>`).join(""):`<p class="small muted" style="margin:0">Ingen endnu. ${t.vis==="private"?"Din rejse er privat, så andre kan ikke finde dig. Du kan stadig finde dem.":"Andre kan se din rejse og finde dig."}</p>`}`}</article>`};
+  return `<div class="row between"><div><h1 style="margin-bottom:4px">Mine rejser</h1><p class="muted" style="margin:0">Din rejse er knudepunktet. Her ser du spørgsmål, rejsekammerater og tips til det sted, du skal hen.</p></div><button class="coral" data-act="tnew">Ny rejse</button></div><div style="height:18px"></div>
+  ${up.length?up.map(card).join(""):emptyBox("Du har ingen kommende rejser. Læg din næste ind, så samler Flokka det, der er relevant for dig.",`<button class="coral" data-act="tnew">Læg en rejse ind</button>`)}
+  ${past.length?`<h2 style="margin-top:24px">Tidligere rejser</h2>${past.map(card).join("")}`:""}`;
+}
+async function tripDialog(t){
+  const v=await dialog({title:t?"Redigér rejse":"Ny rejse",ok:"Gem rejse",html:`<div class="field"><label for="td">Hvor skal du hen?</label><p class="hint">Skriv ét eller flere lande, adskilt med komma.</p><input id="td" data-dl="1" autocomplete="off" role="combobox" aria-autocomplete="list" value="${esc(t?t.dests.map(dname).join(", "):"")}" autocomplete="off"></div>
+  <div class="row"><div class="grow"><label for="tf">Fra</label><input type="date" id="tf" value="${esc(t?t.from:"")}"></div><div class="grow"><label for="tt">Til</label><input type="date" id="tt" value="${esc(t?t.to:"")}"></div></div>
+  <div class="field" style="margin-top:12px"><label for="tn">Note (valgfrit)</label><input id="tn" maxlength="200" value="${esc(t?t.note||"":"")}" placeholder="Fx trekking og lokale busser"></div>
+  <div class="field"><label for="tv">Hvem må se rejsen?</label><select id="tv"><option value="members" ${!t||t.vis==="members"?"selected":""}>Andre medlemmer, så jeg kan finde rejsekammerater</option><option value="private" ${t&&t.vis==="private"?"selected":""}>Kun mig</option></select></div>`,
+  get:f=>{const names=f.querySelector("#td").value.split(",").map(x=>x.trim()).filter(Boolean);const dests=[];for(const n of names){const d=findDest(n);if(!d)return{error:`Vi kunne ikke finde “${n}”. Vælg fra listen.`};if(!dests.includes(d.code))dests.push(d.code)}
+    if(!dests.length)return{error:"Skriv mindst ét land."};const from=f.querySelector("#tf").value,to=f.querySelector("#tt").value;if(!from||!to)return{error:"Vælg både start- og slutdato."};if(to<from)return{error:"Slutdatoen skal være efter startdatoen."};
+    return{dests,from,to,note:f.querySelector("#tn").value.trim(),vis:f.querySelector("#tv").value}}});
+  return v;
+}
+
+/* ---------- Medlemmer og profil ---------- */
+function vMember(id){
+  const m=S.members[id];if(!m||!m.onboarded)return vNotFound();
+  const mine=id===S.uid;
+  if(m.visible===false&&!mine)return `<h1>Privat profil</h1><p>Medlemmet har valgt ikke at vise sin profil.</p>`;
+  const ps=visPosts().filter(p=>p.by===id).sort((a,b)=>b.at-a.at);
+  const fm=(S.me&&S.me.followMembers||[]).includes(id);
+  const trips=(m.trips||[]).filter(t=>t.to>=today());
+  return `<div class="card"><div class="row" style="gap:18px">${avatar(id,m.name,"l")}<div><h1 style="margin:0">${esc(m.name)}</h1><span class="muted">${esc(m.style||"")}</span></div></div>${m.bio?`<p class="body-text" style="margin-top:14px">${esc(m.bio)}</p>`:""}
+  ${trips.length?`<h3 style="margin-top:14px">På vej</h3><p class="muted">${trips.map(t=>esc(t.dests.map(dname).join(", "))+" ("+fmtDate(t.from)+" til "+fmtDate(t.to)+")").join("<br>")}</p>`:""}
+  <h3 style="margin-top:14px">Rejsepas</h3>${stamps(m.visited||[])}
+  ${(m.gallery&&m.gallery.length)||(m.avatar&&!mine)?((mine||isPlus())?(m.gallery&&m.gallery.length?`<h3 style="margin-top:14px">Billeder (${m.gallery.length})</h3>${galGrid(m.gallery,false)}`:""):`<div class="card flat lockbox" style="margin-top:14px"><h3 style="margin:0 0 6px">Billeder${m.gallery&&m.gallery.length?" ("+m.gallery.length+")":""}</h3><p class="muted" style="margin:0 0 12px">Kun Plus-medlemmer kan se profilbilleder og gallerier.</p><a class="btn coral" href="#plus">Se Plus</a></div>`):""}
+  ${mine?`<p style="margin-top:12px"><a class="btn" href="#profil">Redigér profil</a></p>`:`<div class="row" style="margin-top:14px"><button class="coral" data-act="contact" data-id="${esc(id)}">Send kontaktanmodning</button><button class="sec" data-act="fmem" data-id="${esc(id)}" aria-pressed="${fm}">${fm?"Følger":"Følg"}</button><button class="txt" data-act="report" data-t="member" data-id="${esc(id)}">Rapportér</button><button class="txt" data-act="block" data-id="${esc(id)}">${blocked(id)?"Fjern blokering":"Blokér"}</button></div>`}</div>
+  <h2 style="margin-top:22px">Bidrag (${ps.length})</h2>${ps.length?`<div class="feed">${ps.map(p=>postCard(p)).join("")}</div>`:emptyBox("Ingen bidrag endnu.")}`;
+}
+function stamps(list){
+  if(!list.length)return `<p class="muted small">Ingen lande markeret endnu.</p>`;
+  return `<div class="stamps">${list.map(c=>`<a class="stamp" href="#dest-${c}" style="--c:${colorOf(c)};--r:${(hue(c)%11)-5}deg"><b>${c}</b><span>${esc(dname(c))}</span></a>`).join("")}</div>`;
+}
+function destPicker(key,label,hint){
+  const m=S.me||{};const l=m[key]||[];
+  return `<div class="field"><label for="pk-${key}">${label}</label><p class="hint">${hint}</p><div class="row" style="gap:6px;margin-bottom:6px">${l.map(c=>`<span class="chip">${esc(dname(c))}<button data-act="dlist" data-k="${key}" data-id="${c}" aria-label="Fjern ${esc(dname(c))}">×</button></span>`).join("")||'<span class="small muted">Ingen valgt</span>'}</div><div class="row nw"><input id="pk-${key}" data-dl="1" autocomplete="off" role="combobox" aria-autocomplete="list" data-pick="${key}" placeholder="Skriv et land" autocomplete="off"><button class="sec" data-act="pickadd" data-k="${key}">Tilføj</button></div></div>`;
+}
+function vProfile(){
+  const m=S.me;
+  if(!m||!m.onboarded)return `<h1>Min profil</h1>${emptyBox("Du har ikke oprettet en profil endnu. Det tager et halvt minut.",`<button data-act="onboard">Opret profil</button>`)}`;
+  return `<h1>Min profil</h1><p><a href="#medlem-${esc(S.uid)}">Se din offentlige profil</a></p>
+  <section class="card" style="margin-bottom:16px"><h2 style="font-size:21px">Profilbillede og galleri</h2>
+  <div class="row" style="gap:16px;margin-bottom:12px">${avatar(S.uid,m.name,"l")}<div class="row" style="gap:8px"><button type="button" class="sec" data-act="pickfile" data-for="upav">${m.avatar?"Skift profilbillede":"Vælg profilbillede"}</button>${m.avatar?`<button type="button" class="txt" data-act="rmavatar">Fjern</button>`:""}</div><input type="file" id="upav" hidden accept="image/*" data-up="avatar"></div>
+  ${(m.gallery||[]).length?galGrid(m.gallery,true):'<p class="muted small">Dit galleri er tomt.</p>'}
+  <div class="row between" style="margin-top:12px"><span class="small muted">${(m.gallery||[]).length} af ${GMAX} billeder</span><button type="button" class="sec" data-act="pickfile" data-for="upgal">Tilføj billeder</button><input type="file" id="upgal" hidden accept="image/*" multiple data-up="gallery"></div>
+  <p class="small muted" style="margin:12px 0 0">Plus-medlemmer kan se dit profilbillede og galleri. Billederne gemmes uden placering og kameradata. Upload ikke noget, du ikke vil have vist for andre medlemmer.</p></section>
+  <section class="card" style="margin-bottom:16px"><h2 style="font-size:21px">Dit rejsepas</h2>${stamps(m.visited||[])}<div style="height:12px"></div>${destPicker("visited","Lande jeg har været i","Hvert land bliver et stempel i dit pas.")}</section>
+  <form class="card" id="pform" novalidate><div class="field"><label for="pn">Navn</label><input id="pn" value="${esc(m.name)}" maxlength="40"></div><div class="field"><label for="pb">Kort om dig (valgfrit)</label><textarea id="pb" maxlength="400">${esc(m.bio||"")}</textarea></div>
+  <div class="field"><label for="ps">Rejseform</label><select id="ps"><option value="">Vil ikke oplyse</option>${STYLES.map(s=>`<option ${m.style===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+  <div class="field row nw" style="align-items:flex-start"><input type="checkbox" id="pv" ${m.visible!==false?"checked":""}><label for="pv" style="font-weight:400;margin:0">Vis min profil offentligt og på medlemslisten</label></div>
+  <div class="field row nw" style="align-items:flex-start"><input type="checkbox" id="pi" ${m.invites!==false?"checked":""}><label for="pi" style="font-weight:400;margin:0">Foreslå ubesvarede spørgsmål fra lande, jeg har været i (højst tre ad gangen)</label></div>
+  <button type="submit">Gem profil</button></form>
+  <div class="card" style="margin-top:16px">${destPicker("wish","Lande jeg vil besøge","Valgfrit.")}${destPicker("follows","Lande jeg følger","Du får indhold fra disse i din strøm.")}</div>
+  <div class="card" style="margin-top:16px"><h3>Dine data</h3><div class="row"><button class="sec" data-act="export">Vis mine data</button><button class="danger" data-act="delacc">Slet min konto</button></div><div id="exp"></div></div>`;
+}
+function vSaved(){const l=visPosts().filter(p=>saved(p.id)).sort((a,b)=>b.at-a.at);return `<h1>Gemte</h1>${l.length?`<div class="feed">${l.map(p=>postCard(p)).join("")}</div>`:emptyBox("Du har ikke gemt noget endnu. Brug Gem på et opslag, så finder du det her.",`<a class="btn" href="#forum">Gå til forum</a>`)}`}
+
+/* beskeder */
+const convsOf=()=>S.requests.filter(r=>r.status==="accepted"&&(r.from===S.uid||r.to===S.uid));
+const other=r=>r.from===S.uid?r.to:r.from;
+function unreadOf(r){const rd=(S.me&&S.me.read&&S.me.read[r.id])||0;return S.messages.filter(m=>m.conv===r.id&&m.by!==S.uid&&m.at>rd).length}
+function vMsgs(cid){
+  if(!S.me||!S.me.onboarded)return msgTabs("s")+`<h1>Beskeder</h1>${emptyBox("Opret en profil for at skrive med andre rejsende.",`<button data-act="onboard">Opret profil</button>`)}`;
+  const inc=S.requests.filter(r=>r.to===S.uid&&r.status==="pending"&&!blocked(r.from)),out=S.requests.filter(r=>r.from===S.uid&&r.status==="pending");
+  const cs=convsOf().filter(r=>!blocked(other(r)));const cur=cs.find(r=>r.id===cid);
+  const list=`<div class="convlist" role="list">${cs.map(r=>{const u=unreadOf(r);return `<a role="listitem" href="#samtale-${esc(r.id)}" ${cur&&cur.id===r.id?'aria-current="page"':""}><span>${esc(nameOf(other(r)))}</span>${u?`<span class="badge">${u}<span class="sr"> ulæste</span></span>`:""}</a>`}).join("")||'<p class="muted small">Ingen samtaler endnu.</p>'}</div>`;
+  let pane="";
+  if(cur){const ms=S.messages.filter(m=>m.conv===cur.id).sort((a,b)=>a.at-b.at);grant(ms.filter(m=>m.by!==S.uid).slice().reverse());
+    pane=`<div class="card"><div class="row between"><h2 style="margin:0">${esc(nameOf(other(cur)))}</h2><span><button class="txt" data-act="gnew" data-with="${esc(other(cur))}">Lav gruppe</button><button class="txt" data-act="report" data-t="member" data-id="${esc(other(cur))}">Rapportér</button><button class="txt" data-act="block" data-id="${esc(other(cur))}">Blokér</button></span></div><p class="banner small" style="margin-top:10px">Prototype: beskeder er ikke private mellem medlemmer. Del ikke personlige oplysninger.</p>${quotaBar()}<div class="msgs" id="msgs" tabindex="0" aria-label="Beskeder">${ms.map(msgHtml).join("")||'<p class="muted small">Skriv den første besked.</p>'}</div>
+    <form id="mform" data-conv="${esc(cur.id)}" class="row nw" novalidate><div class="grow"><label for="mb" class="sr">Besked</label><input id="mb" maxlength="1000" autocomplete="off" placeholder="Skriv en besked"></div><button type="submit">Send</button></form></div>`}
+  else pane=`<div class="card flat">${inc.length?`<h3>Kontaktanmodninger til dig</h3>${inc.map(r=>`<div class="card flat" style="margin-bottom:10px"><b>${esc(nameOf(r.from))}</b><p class="body-text" style="margin:6px 0">${esc(r.msg)}</p><div class="row"><button data-act="racc" data-id="${esc(r.id)}">Acceptér</button><button class="sec" data-act="rdec" data-id="${esc(r.id)}">Afvis</button><button class="txt" data-act="report" data-t="member" data-id="${esc(r.from)}">Rapportér</button><button class="txt" data-act="block" data-id="${esc(r.from)}">Blokér</button></div></div>`).join("")}`:""}${out.length?`<h3>Afventer svar</h3>${out.map(r=>`<p>${esc(nameOf(r.to))} <span class="muted small">· sendt ${timeEl(r.at)}</span></p>`).join("")}`:""}${!inc.length&&!out.length?`<p class="muted" style="margin:0">Vælg en samtale, eller find nogen under <a href="#rejsekammerater">Rejsekammerater</a>.</p>`:""}</div>`;
+  return msgTabs("s")+`<h1>Beskeder</h1><div class="convs"><div>${list}</div><div>${pane}</div></div>`;
+}
+function notifs(){
+  const seen=(S.me&&S.me.seenAt)||0,L=[],mine=new Set(S.posts.filter(p=>p.by===S.uid).map(p=>p.id));
+  const ttl=p=>p.type==="opdatering"?"din opdatering":"“"+p.title+"”";
+  S.comments.forEach(c=>{if(c.by===S.uid||c.status==="hidden")return;const p=postById(c.post);if(!p)return;
+    if(mine.has(c.post)&&!c.parent)L.push({at:c.at,t:`${nameOf(c.by)} ${p.type==="sporgsmal"?"svarede på":"kommenterede"} ${ttl(p)}`,href:"#post-"+p.id});
+    const par=c.parent&&S.comments.find(x=>x.id===c.parent);if(par&&par.by===S.uid)L.push({at:c.at,t:`${nameOf(c.by)} svarede på din kommentar i ${ttl(p)}`,href:"#post-"+p.id})});
+  S.posts.filter(p=>p.acceptedId).forEach(p=>{const c=S.comments.find(x=>x.id===p.acceptedId);if(c&&c.by===S.uid)L.push({at:p.acceptedAt||c.at,t:`Dit svar blev markeret som svar i ${ttl(p)}`,href:"#post-"+p.id})});
+  S.requests.forEach(r=>{if(r.to===S.uid&&r.status==="pending")L.push({at:r.at,t:`${nameOf(r.from)} vil gerne i kontakt`,href:"#beskeder"});if(r.from===S.uid&&r.status==="accepted")L.push({at:r.at2||r.at,t:`${nameOf(r.to)} har accepteret din anmodning`,href:"#samtale-"+r.id})});
+  convsOf().forEach(r=>{const u=unreadOf(r);if(u){const last=S.messages.filter(m=>m.conv===r.id&&m.by!==S.uid).sort((a,b)=>b.at-a.at)[0];L.push({at:last.at,t:`${u} ny${u>1?"e":""} besked${u>1?"er":""} fra ${nameOf(other(r))}`,href:"#samtale-"+r.id})}});
+  myGM().filter(x=>x.status==="invited").forEach(x=>{const g=S.groups.find(y=>y.id===x.g);if(g)L.push({at:x.at,t:`Du er inviteret til gruppen “${g.name}”`,href:"#grupper"})});
+  S.groups.filter(g=>isMem(g.id)).forEach(g=>{const u=unreadG(g.id);if(u){const last=S.gmsg.filter(m=>m.g===g.id&&m.by!==S.uid).sort((a,b)=>b.at-a.at)[0];L.push({at:last.at,t:`${u} ny${u>1?"e":""} besked${u>1?"er":""} i gruppen “${g.name}”`,href:"#gruppe-"+g.id})}});
+  L.sort((a,b)=>b.at-a.at);return{L,unseen:L.filter(x=>x.at>seen).length};
+}
+function vNotifs(){const {L}=notifs(),seen=(S.me&&S.me.seenAt)||0;return `<div class="row between"><h1>Notifikationer</h1>${L.length&&S.me?`<button class="sec" data-act="allread">Markér alle som læst</button>`:""}</div>${L.length?L.slice(0,50).map(n=>`<a class="card flat" style="display:block;margin-bottom:8px;text-decoration:none;color:var(--ink);${n.at>seen?"border-color:var(--teal)":""}" href="${esc(n.href)}">${n.at>seen?'<span class="chip">Ny</span> ':""}${esc(n.t)}<br><span class="small muted">${timeEl(n.at)}</span></a>`).join(""):emptyBox("Ingen notifikationer. Du får besked, når nogen svarer dig eller kontakter dig.")}`}
+function vMod(){
+  if(!S.isMod)return vNotFound();
+  const open=S.reports.filter(r=>r.status==="open").sort((a,b)=>a.at-b.at),done=S.reports.filter(r=>r.status!=="open").sort((a,b)=>b.at-a.at).slice(0,15);
+  const tgt=r=>{if(r.type==="post"){const p=postById(r.target);return p?`Opslag: <a href="#post-${esc(p.id)}">${esc(p.title||p.body.slice(0,60))}</a> (${p.status==="hidden"?"skjult":"synligt"})`:"Opslag slettet"}if(r.type==="comment"){const c=S.comments.find(x=>x.id===r.target);return c?`Kommentar: “${esc(c.body.slice(0,120))}”`:"Kommentar slettet"}return `Medlem: <a href="#medlem-${esc(r.target)}">${esc(nameOf(r.target))}</a>`};
+  return `<h1>Moderation</h1><p class="muted">Kun rapporteret indhold er synligt her. Handlinger logges. Anmelderens identitet vises aldrig for den anmeldte.</p><h2>Åbne rapporter (${open.length})</h2>${open.length?open.map(r=>`<div class="card flat" style="margin-bottom:10px"><div class="row" style="gap:6px"><span class="chip warm">${esc(r.reason)}</span><span class="small muted">${timeEl(r.at)}</span></div><p style="margin:8px 0">${tgt(r)}</p>${r.note?`<p class="body-text small muted">Note: ${esc(r.note)}</p>`:""}<div class="row">${r.type!=="member"?`<button data-act="mhide" data-id="${esc(r.id)}">Skjul indhold</button>`:""}<button class="sec" data-act="mdis" data-id="${esc(r.id)}">Afvis rapport</button></div></div>`).join(""):emptyBox("Ingen åbne rapporter.")}
+  <h2 style="margin-top:20px">Afgjort</h2>${done.map(r=>`<div class="card flat small" style="margin-bottom:6px">${esc(r.reason)} · ${esc(r.status==="hidden"?"skjult":"afvist")} · ${timeEl(r.at)} ${r.status==="hidden"?`<button class="txt" data-act="mrest" data-id="${esc(r.id)}">Gendan</button>`:""}</div>`).join("")||'<p class="muted small">Intet endnu.</p>'}
+  <h2 style="margin-top:20px">Log</h2><div class="small muted">${S.modlog.slice().sort((a,b)=>b.at-a.at).slice(0,15).map(l=>`<div>${fmtDT(l.at)} · ${esc(l.action)}</div>`).join("")||"Tom"}</div>`;
+}
+function vAbout(){return `<h1>Om Flokka</h1><div class="card"><p><b>Rejsende hjælper rejsende.</b> Flokka er et skandinavisk fællesskab for dem, der selv planlægger deres rejser. Alt indhold er skrevet af medlemmer. Der er ingen kunstige opslag, likes eller medlemmer.</p><h3>Sådan er siden bygget</h3><p><b>Strøm</b> er til korte opdateringer. <b>Forum</b> er til spørgsmål, tips og ruter, som skal kunne findes igen. <b>Rejsekammerater</b> matcher dig med andre på rute og dato. <b>Beskeder</b> bruges, når en kontaktanmodning er accepteret. <b>Grupper</b> er små lukkede flokke til dem, du vil holde kontakt med efter rejsen, eller åbne grupper om et sted eller en rejseform.</p><h3>Vores løfter</h3><p>Ingen algoritme, der prøver at holde dig fast. Ingen endeløs scroll, streaks eller point. Ingen falske medlemmer, opslag, likes eller notifikationer. Ægte mennesker, ægte relationer og ægte eventyr.</p><h3>Retningslinjer</h3><p>Ingen chikane, diskrimination, skjult reklame, svindel eller falske erfaringer. Del ikke andres private oplysninger. Kommercielle relationer skal fremgå.</p><h3>Privatliv</h3><p>Du kan skjule din profil, eksportere dine data og slette din konto. Rejsekammerater ses kun via platformen, og der vises ingen præcis placering.</p><h3>Om denne prototype</h3><p class="muted">Dette er en funktionel POC med fælles data. Billedupload, e-mail, svensk og norsk brugerflade og serverside-rettigheder er endnu ikke med. Beskeder er ikke private mellem medlemmer.</p></div>`}
+
+/* ---------- Grupper ---------- */
+const myGM=()=>S.gm.filter(x=>x.u===S.uid);
+const isMem=g=>S.gm.some(x=>x.g===g&&x.u===S.uid&&x.status==="member");
+const isInv=g=>S.gm.some(x=>x.g===g&&x.u===S.uid&&x.status==="invited");
+const memsOf=g=>S.gm.filter(x=>x.g===g&&x.status==="member");
+const unreadG=g=>{const rd=(S.me&&S.me.read&&S.me.read["g:"+g])||0;return S.gmsg.filter(m=>m.g===g&&m.by!==S.uid&&m.at>rd).length};
+const groupUnread=()=>S.groups.filter(g=>isMem(g.id)).reduce((a,g)=>a+unreadG(g.id),0)+myGM().filter(x=>x.status==="invited").length;
+const contacts=()=>convsOf().map(other).filter(id=>!blocked(id));
+const gKey=(g,u)=>g+"__"+u;
+function markReadG(gid){if(!gid||!S.me||!S.me.onboarded||!isMem(gid))return;if(unreadG(gid)){const rd={...(S.me.read||{}),["g:"+gid]:Date.now()};saveMe({read:rd}).catch(()=>{})}}
+function msgTabs(a){const u=groupUnread();return `<div class="tabs" role="navigation" aria-label="Beskeder og grupper"><a href="#beskeder" ${a==="s"?'aria-current="page"':""}>Samtaler</a><a href="#grupper" ${a==="g"?'aria-current="page"':""}>Grupper${u?` <span class="badge" style="margin-left:6px">${u}</span>`:""}</a></div>`}
+function groupCard(g){
+  const n=memsOf(g.id).length,u=isMem(g.id)?unreadG(g.id):0;
+  const last=S.gmsg.filter(m=>m.g===g.id).sort((a,b)=>b.at-a.at)[0];
+  return `<a class="card flat" style="display:block;text-decoration:none;color:var(--ink);margin-bottom:10px" href="#gruppe-${esc(g.id)}"><div class="row between"><h3 style="margin:0">${esc(g.name)}</h3>${u?`<span class="badge">${u}<span class="sr"> ulæste</span></span>`:""}</div><div class="row" style="gap:6px;margin:6px 0"><span class="chip ${g.kind==="closed"?"warm":""}">${g.kind==="closed"?"Lukket gruppe":"Åben gruppe"}</span>${g.dest?`<span class="chip plain">${esc(dname(g.dest))}</span>`:""}<span class="chip plain">${n} ${n===1?"medlem":"medlemmer"}</span></div>${g.desc?`<p class="muted small" style="margin:0">${esc(g.desc.slice(0,140))}</p>`:""}${last&&isMem(g.id)?`<p class="small muted" style="margin:6px 0 0">${esc(nameOf(last.by).split(" ")[0])}: ${canRead(last)?esc(last.body.slice(0,80)):"låst besked"} · ${ago(last.at)}</p>`:""}</a>`;
+}
+function vGroups(){
+  const m=S.me;
+  if(!m||!m.onboarded)return msgTabs("g")+`<h1>Grupper</h1>${emptyBox("Opret en profil for at lave eller deltage i grupper.",`<button data-act="onboard">Opret profil</button>`)}`;
+  const mine=S.groups.filter(g=>isMem(g.id));
+  const inv=myGM().filter(x=>x.status==="invited").map(x=>S.groups.find(g=>g.id===x.g)).filter(Boolean);
+  const open=S.groups.filter(g=>g.kind==="open"&&!isMem(g.id)&&!inv.includes(g));
+  return msgTabs("g")+`<div class="row between"><div><h1 style="margin-bottom:4px">Grupper</h1><p class="muted" style="margin:0">Mødte du nogle på vejen, du vil holde kontakt med? Lav en lille lukket gruppe, hvor I kan skrive sammen og aftale træf.</p></div><button class="coral" data-act="gnew">Ny gruppe</button></div><div style="height:16px"></div>
+  ${inv.length?`<section class="card" style="margin-bottom:16px"><h2 style="font-size:21px">Invitationer</h2>${inv.map(g=>`<div class="match"><div class="grow"><b>${esc(g.name)}</b><br><span class="small muted">${esc(g.desc||"")}</span></div><button data-act="gacc" data-id="${esc(g.id)}">Acceptér</button><button class="sec" data-act="gdec" data-id="${esc(g.id)}">Afvis</button></div>`).join("")}</section>`:""}
+  <h2>Mine grupper</h2>${mine.length?mine.map(groupCard).join(""):emptyBox("Du er ikke med i nogen grupper endnu. Start med at lave en gruppe sammen med nogle, du har skrevet med. Du kan kun invitere folk, du har en accepteret samtale med.",`<button data-act="gnew">Lav en gruppe</button>`)}
+  <h2 style="margin-top:24px">Åbne grupper</h2>${open.length?open.map(groupCard).join(""):`<p class="muted">Ingen åbne grupper endnu. Lav en om et sted eller en rejseform, fx “Rygsæk i Sydøstasien”.</p>`}`;
+}
+function vGroup(id){
+  const g=S.groups.find(x=>x.id===id);
+  if(!S.loaded.groups)return `<div class="skel"></div>`;
+  if(!g||(g.kind==="closed"&&!isMem(id)&&!isInv(id)))return vNotFound();
+  const mem=isMem(id),inv=isInv(id),ms=memsOf(id),admin=g.by===S.uid;
+  const head=`<nav class="crumbs"><a href="#grupper">Grupper</a> › ${esc(g.name)}</nav><section class="card" style="margin-bottom:16px"><h1 style="margin-bottom:6px">${esc(g.name)}</h1><div class="row" style="gap:6px"><span class="chip ${g.kind==="closed"?"warm":""}">${g.kind==="closed"?"Lukket gruppe":"Åben gruppe"}</span>${g.dest?`<a class="chip plain" href="#dest-${esc(g.dest)}">${esc(dname(g.dest))}</a>`:""}<span class="chip plain">${ms.length} ${ms.length===1?"medlem":"medlemmer"}</span></div>${g.desc?`<p class="body-text" style="margin:12px 0 0">${esc(g.desc)}</p>`:""}${!mem?`<div class="row" style="margin-top:14px">${inv?`<button data-act="gacc" data-id="${esc(id)}">Acceptér invitation</button><button class="sec" data-act="gdec" data-id="${esc(id)}">Afvis</button>`:`<button class="coral" data-act="gjoin" data-id="${esc(id)}">Bliv medlem</button>`}</div>`:""}</section>`;
+  if(!mem)return head+`<p class="muted">Medlemmer kan se chat og træf. Bliv medlem for at være med.</p>`;
+  const tabs=[["chat","Chat"],["traef","Træf"],["medl","Medlemmer"]];
+  const tb=`<div class="tabs" role="tablist">${tabs.map(([v,l])=>`<button role="tab" aria-selected="${S.gtab===v}" data-act="gtab" data-v="${v}">${l}</button>`).join("")}</div>`;
+  let body="";
+  if(S.gtab==="chat"){const msgs=S.gmsg.filter(m=>m.g===id&&!blocked(m.by)).sort((a,b)=>a.at-b.at);grant(msgs.filter(m=>m.by!==S.uid).slice().reverse());
+    body=`<div class="card"><p class="banner small">Prototype: beskeder er ikke private mellem medlemmer. Del ikke personlige oplysninger.</p>${quotaBar()}<div class="msgs" id="msgs" tabindex="0" aria-label="Gruppechat">${msgs.map(msgHtml).join("")||'<p class="muted small">Skriv den første besked til gruppen.</p>'}</div><form id="gmform" data-g="${esc(id)}" class="row nw" novalidate><div class="grow"><label for="gmb" class="sr">Besked til gruppen</label><input id="gmb" maxlength="1000" autocomplete="off" placeholder="Skriv til gruppen"></div><button type="submit">Send</button></form></div>`}
+  else if(S.gtab==="traef"){const evs=S.gev.filter(e=>e.g===id).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));const up=evs.filter(e=>e.date>=today()),past=evs.filter(e=>e.date<today());
+    const evc=e=>{const rs=S.grsvp.filter(r=>r.e===e.id),me=rs.some(r=>r.u===S.uid);return `<article class="card flat" style="margin-bottom:10px"><div class="row between"><div><h3 style="margin:0">${esc(e.title)}</h3><span class="muted">${fmtDate(e.date)}${e.time?" kl. "+esc(e.time):""}${e.place?" · "+esc(e.place):""}</span>${e.note?`<p class="small muted body-text" style="margin:6px 0 0">${esc(e.note)}</p>`:""}</div>${e.date>=today()?`<button class="${me?"on":""}" data-act="grsvp" data-id="${esc(e.id)}" aria-pressed="${me}">${me?"Du kommer":"Jeg kommer"}</button>`:""}</div><p class="small muted" style="margin:8px 0 0">${rs.length?rs.map(r=>esc(nameOf(r.u).split(" ")[0])).join(", ")+" kommer":"Ingen har meldt sig endnu"}${e.by===S.uid?` · <button class="txt" style="min-height:32px;padding:0 6px" data-act="gevdel" data-id="${esc(e.id)}">Slet</button>`:""}</p></article>`};
+    body=`<div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Kommende træf</h2><button class="coral" data-act="gev">Nyt træf</button></div>${up.length?up.map(evc).join(""):emptyBox("Ingen planlagte træf. Foreslå et sted og en dato, så kan gruppen tilmelde sig.")}${past.length?`<h3 style="margin-top:18px">Tidligere</h3>${past.slice(-5).map(evc).join("")}`:""}`}
+  else body=`<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0;font-size:21px">Medlemmer</h2><button class="sec" data-act="ginv" data-id="${esc(id)}">Inviter</button></div>${ms.map(x=>`<div class="match">${avatar(x.u,nameOf(x.u),"s")}<div class="grow"><a href="#medlem-${esc(x.u)}">${esc(nameOf(x.u))}</a>${x.u===g.by?' <span class="chip sun">Opretter</span>':""}</div></div>`).join("")}${S.gm.filter(x=>x.g===id&&x.status==="invited").map(x=>`<div class="match"><span class="muted">${esc(nameOf(x.u))} er inviteret</span></div>`).join("")}<div class="row" style="margin-top:14px"><button class="danger" data-act="gleave" data-id="${esc(id)}">Forlad gruppen</button>${admin?`<button class="danger" data-act="gdelete" data-id="${esc(id)}">Slet gruppen</button>`:""}</div></div>`;
+  return head+tb+body;
+}
+
+/* ---------- Opret ---------- */
+function newC(type,dest){return{id:db.collection("posts").doc().id,step:type?2:1,type:type||"",title:"",body:"",dests:dest?[dest]:[],lang:"da",topic:"praktisk",month:"",days:"",transport:"",stops:[{place:"",nights:"",notes:""},{place:"",nights:"",notes:""}],bAmt:"",bCur:"DKK",bUnit:"pr. person i alt",from:"",to:"",flex:false,purpose:"Hele rejsen",style:"",age:"",form:"",errors:null,editing:false}}
+function saveDraft(){if(!C||C.editing)return;try{localStorage.setItem(DRAFT_KEY(),JSON.stringify({...C,errors:null}));const s=$("#dstat");if(s)s.textContent="Kladde gemt"}catch(e){}}
+const dsave=(()=>{let t;return()=>{const s=$("#dstat");if(s)s.textContent="Gemmer…";clearTimeout(t);t=setTimeout(saveDraft,600)}})();
+function fld(id,label,inner,hint,err){return `<div class="field ${err?"err":""}" id="fw-${id}"><label for="${id}">${label}</label>${hint?`<p class="hint">${hint}</p>`:""}${inner}${err?`<div class="errtxt" id="e-${id}">${esc(err)}</div>`:""}</div>`}
+function vCreate(){
+  if(!S.me||!S.me.onboarded)return `<h1>Opret opslag</h1>${emptyBox("Du skal have en profil for at skrive. Det tager et halvt minut.",`<button data-act="onboard">Opret profil</button>`)}`;
+  if(!C)C=newC("");
+  const E=C.errors||{},t=C.type;let draft=null;
+  if(C.step===1&&!C.editing){try{draft=JSON.parse(localStorage.getItem(DRAFT_KEY())||"null")}catch(e){}}
+  if(C.step===1)return `<h1>Hvad vil du dele?</h1><div class="step"><b>1 Vælg type</b><span>2 Indhold</span><span>3 Forhåndsvis</span></div>${draft&&draft.type?`<div class="banner info">Du har en kladde: “${esc(draft.title||"uden titel")}”. <button class="sec" data-act="draft" style="min-height:38px">Fortsæt kladde</button></div>`:""}
+  <h2 style="font-size:20px">Til forum</h2><div class="typegrid">${["sporgsmal","tip","rute","oplevelse"].map(k=>`<button data-act="ctype" data-type="${k}"><b>${TYPES[k].label}</b><span>${TYPES[k].desc}</span></button>`).join("")}</div>
+  <h2 style="font-size:20px">Til rejsekammerater</h2><div class="typegrid"><button data-act="ctype" data-type="rejsefaelle"><b>Rejsekammerat</b><span>${TYPES.rejsefaelle.desc}</span></button></div>
+  <p class="muted">Vil du bare dele en kort opdatering? Skriv den i feltet øverst i <a href="#strom">Strøm</a>.</p>`;
+  const ev=Object.values(E);
+  const sum=ev.length?`<div class="sumerr" role="alert" tabindex="-1" id="esum"><b>Ret disse felter</b><ul>${Object.entries(E).map(([k,v])=>`<li><a href="#" data-act="gofield" data-f="${k}">${esc(v)}</a></li>`).join("")}</ul></div>`:"";
+  if(C.step===3){return `<h1>Forhåndsvisning</h1><div class="step"><span>1 Vælg type</span><span>2 Indhold</span><b>3 Forhåndsvis</b></div>${sum}<div class="feed">${postCard(buildPost(),"")}</div><div class="card flat" style="margin-top:12px"><p class="body-text">${esc(C.body)}</p></div><div class="row" style="margin-top:16px"><button class="sec" data-act="cback">Tilbage og redigér</button><button data-act="publish" id="pubbtn">${C.editing?"Gem ændringer":"Offentliggør"}</button></div>`}
+  const topicF=fld("topic","Emne",`<select id="topic" data-f="topic">${TOPICS.map(([k,l])=>`<option value="${k}" ${C.topic===k?"selected":""}>${l}</option>`).join("")}</select>`,"Så andre kan finde tråden i forum.")+fld("form","Rejsetype (valgfrit)",`<select id="form" data-f="form"><option value="">Ikke angivet</option>${STYLES.map(l=>`<option ${C.form===l?"selected":""}>${esc(l)}</option>`).join("")}</select>`,"Så den også kan findes under rejsetypen.");
+  let tf="";
+  if(t==="sporgsmal")tf=fld("title","Dit spørgsmål",`<input id="title" data-f="title" value="${esc(C.title)}" maxlength="140">`,"Gør det konkret, fx “Hvordan kommer man fra Chiang Mai til Pai?”",E.title)+`<div id="similar"></div>`+fld("body","Uddyb (valgfrit)",`<textarea id="body" data-f="body" maxlength="4000">${esc(C.body)}</textarea>`,"",E.body)+topicF;
+  else if(t==="tip")tf=fld("title","Overskrift",`<input id="title" data-f="title" value="${esc(C.title)}" maxlength="140">`,"",E.title)+fld("body","Dit tip",`<textarea id="body" data-f="body" maxlength="3000">${esc(C.body)}</textarea>`,"Kort er fint. Du behøver ikke billeder.",E.body)+`<div class="row"><div class="grow">${topicF}</div><div class="grow">${fld("month","Hvornår oplevede du det?",`<input type="month" id="month" data-f="month" value="${esc(C.month)}">`,"Valgfrit.")}</div></div>`;
+  else if(t==="oplevelse")tf=fld("title","Titel",`<input id="title" data-f="title" value="${esc(C.title)}" maxlength="140">`,"",E.title)+fld("body","Din oplevelse",`<textarea id="body" data-f="body" style="min-height:200px" maxlength="8000">${esc(C.body)}</textarea>`,"",E.body)+`<div class="row"><div class="grow">${topicF}</div><div class="grow">${fld("month","Hvornår? (valgfrit)",`<input type="month" id="month" data-f="month" value="${esc(C.month)}">`)}</div></div>`;
+  else if(t==="rute"){tf=fld("title","Rutens titel",`<input id="title" data-f="title" value="${esc(C.title)}" maxlength="140">`,"",E.title)+`<div class="row"><div class="grow">${fld("days","Varighed i dage",`<input type="number" min="1" max="730" id="days" data-f="days" value="${esc(C.days)}">`,"",E.days)}</div><div class="grow">${fld("transport","Transport",`<input id="transport" data-f="transport" value="${esc(C.transport)}" placeholder="Tog, bus, scooter">`)}</div></div>
+    <h3>Stop</h3><div id="stops">${C.stops.map((s,i)=>`<div class="stop-ed"><div class="field"><label for="sp${i}">Stop ${i+1}: sted</label><input id="sp${i}" data-stop="${i}" data-sf="place" value="${esc(s.place)}"></div><div class="row"><div class="grow"><label for="sn${i}">Nætter</label><input type="number" min="0" max="365" id="sn${i}" data-stop="${i}" data-sf="nights" value="${esc(s.nights)}"></div><div class="grow"><label for="so${i}">Note</label><input id="so${i}" data-stop="${i}" data-sf="notes" value="${esc(s.notes)}"></div></div><div class="row" style="margin-top:8px"><button class="sec" data-act="sup" data-i="${i}" ${i===0?"disabled":""}>Flyt op<span class="sr"> stop ${i+1}</span></button><button class="sec" data-act="sdn" data-i="${i}" ${i===C.stops.length-1?"disabled":""}>Flyt ned<span class="sr"> stop ${i+1}</span></button><button class="danger" data-act="sdel" data-i="${i}" ${C.stops.length<=1?"disabled":""}>Slet<span class="sr"> stop ${i+1}</span></button></div></div>`).join("")}</div>${E.stops?`<div class="errtxt">${esc(E.stops)}</div>`:""}<p><button class="sec" data-act="sadd">Tilføj stop</button> <span class="small muted" id="nsum"></span></p>
+    <div class="row"><div class="grow">${fld("bAmt","Ca. budget (valgfrit)",`<input type="number" min="0" id="bAmt" data-f="bAmt" value="${esc(C.bAmt)}">`)}</div><div class="grow">${fld("bCur","Valuta",`<select id="bCur" data-f="bCur">${CURR.map(c=>`<option ${C.bCur===c?"selected":""}>${c}</option>`).join("")}</select>`)}</div><div class="grow">${fld("bUnit","Gælder",`<select id="bUnit" data-f="bUnit">${["pr. person i alt","pr. person pr. dag","pr. par pr. dag"].map(c=>`<option ${C.bUnit===c?"selected":""}>${c}</option>`).join("")}</select>`)}</div></div>`+fld("body","Noter til ruten (valgfrit)",`<textarea id="body" data-f="body">${esc(C.body)}</textarea>`)+topicF}
+  else if(t==="rejsefaelle")tf=fld("title","Overskrift",`<input id="title" data-f="title" value="${esc(C.title)}" maxlength="140">`,"Fx “Søger rejsekammerat til trek i Nepal i oktober”",E.title)+`<div class="row"><div class="grow">${fld("from","Fra",`<input type="date" id="from" data-f="from" value="${esc(C.from)}">`,"",E.from)}</div><div class="grow">${fld("to","Til",`<input type="date" id="to" data-f="to" value="${esc(C.to)}">`,"Opslaget udløber efter denne dato.",E.to)}</div></div>
+    <div class="field row nw" style="align-items:flex-start"><input type="checkbox" id="flex" data-f="flex" ${C.flex?"checked":""}><label for="flex" style="font-weight:400;margin:0">Datoerne er fleksible</label></div>
+    <div class="row"><div class="grow">${fld("purpose","Jeg søger følge til",`<select id="purpose" data-f="purpose">${["Hele rejsen","En del af rejsen","Et møde undervejs"].map(c=>`<option ${C.purpose===c?"selected":""}>${c}</option>`).join("")}</select>`)}</div><div class="grow">${fld("style","Rejseform",`<select id="style" data-f="style"><option value="">Ikke angivet</option>${STYLES.map(c=>`<option ${C.style===c?"selected":""}>${c}</option>`).join("")}</select>`)}</div><div class="grow">${fld("age","Aldersgruppe (valgfrit)",`<select id="age" data-f="age"><option value="">Ingen præference</option>${["18-29","30-49","50-64","65+"].map(c=>`<option ${C.age===c?"selected":""}>${c}</option>`).join("")}</select>`)}</div></div>`+fld("body","Om dig og rejsen",`<textarea id="body" data-f="body" maxlength="3000">${esc(C.body)}</textarea>`,"Skriv ikke kontaktoplysninger. Kontakt sker via Flokka.",E.body);
+  const dest=fld("destIn",t==="rute"?"Lande":"Destination",`<div class="row" style="gap:6px;margin-bottom:6px">${C.dests.map(c=>`<span class="chip">${esc(dname(c))}<button data-act="ddel" data-id="${c}" aria-label="Fjern ${esc(dname(c))}">×</button></span>`).join("")}</div><div class="row nw"><input id="destIn" data-dl="1" autocomplete="off" role="combobox" aria-autocomplete="list" placeholder="Skriv et land eller en by"><button class="sec" type="button" data-act="dadd">Tilføj</button></div><div class="small muted" id="dhint"></div>`,t==="sporgsmal"?"Valgfrit. Lad stå tomt for et generelt spørgsmål.":"",E.destIn);
+  const lang=fld("lang","Sprog",`<select id="lang" data-f="lang">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${C.lang===k?"selected":""}>${v}</option>`).join("")}</select>`,"Dit opslag vises på det sprog, du skriver det på.");
+  return `<h1>${C.editing?"Redigér":"Nyt"} ${TYPES[t].label.toLowerCase()}</h1><div class="step"><span>1 Vælg type</span><b>2 Indhold</b><span>3 Forhåndsvis</span><span id="dstat" aria-live="polite" style="margin-left:auto">${C.editing?"":"Kladde gemmes automatisk"}</span></div>${sum}<form id="cwiz" class="card" novalidate>${tf}${dest}${lang}<div class="row"><button type="submit">Forhåndsvis</button>${C.editing?"":`<button type="button" class="sec" data-act="cancelc">Afbryd</button>`}</div></form>`;
+}
+function buildPost(){
+  const t=C.type;const base={type:t,title:C.title.trim(),body:C.body.trim(),dests:C.dests.slice(),lang:C.lang,by:S.uid,at:Date.now(),status:"published"};
+  if(t!=="rejsefaelle"){base.topic=C.topic;if(C.form)base.form=C.form}
+  if(t==="tip"||t==="oplevelse")base.tip={month:C.month||""};
+  if(t==="rute"){const stops=C.stops.filter(s=>s.place.trim()).map(s=>({place:s.place.trim(),nights:s.nights===""?"":+s.nights,notes:s.notes.trim()}));base.route={days:+C.days,transport:C.transport.trim(),stops};if(C.bAmt!=="")base.route.budget={amount:+C.bAmt,cur:C.bCur,unit:C.bUnit}}
+  if(t==="rejsefaelle")base.cp={from:C.from,to:C.to,flex:!!C.flex,purpose:C.purpose,style:C.style,age:C.age};
+  return{id:C.id,...base};
+}
+function validate(){
+  const E={},t=C.type;
+  if(C.title.trim().length<5)E.title="Skriv en overskrift på mindst fem tegn.";
+  if(t==="tip"&&C.body.trim().length<10)E.body="Skriv mindst en kort sætning.";
+  if(t==="oplevelse"&&C.body.trim().length<20)E.body="Fortæl lidt mere, mindst 20 tegn.";
+  if(t==="rejsefaelle"){if(C.body.trim().length<20)E.body="Skriv lidt om dig og rejsen, mindst 20 tegn.";if(!C.from)E.from="Vælg en startdato.";if(!C.to)E.to="Vælg en slutdato.";else if(C.to<today())E.to="Slutdatoen skal være i dag eller senere.";else if(C.from&&C.to<C.from)E.to="Slutdatoen skal være efter startdatoen."}
+  if(t!=="sporgsmal"&&!C.dests.length)E.destIn="Vælg mindst én destination.";
+  if(t==="rute"){if(!(+C.days>=1))E.days="Angiv antal dage.";if(C.stops.filter(s=>s.place.trim()).length<2)E.stops="Tilføj mindst to stop med et stednavn."}
+  return E;
+}
+
+/* ---------- skal, navigation og rendering ---------- */
+const ALIAS={forside:"strom",opdag:"forum",rejsefaeller:"rejsekammerater"};
+function route(){let h=location.hash.slice(1)||"strom";const i=h.indexOf("-");let r=i<0?[h,""]:[h.slice(0,i),h.slice(i+1)];if(ALIAS[r[0]])r[0]=ALIAS[r[0]];return r}
+function renderShell(r){
+  const n=notifs(),msgU=convsOf().reduce((a,c)=>a+unreadOf(c),0)+S.requests.filter(x=>x.to===S.uid&&x.status==="pending").length+groupUnread();
+  const m=S.me,member=m&&m.onboarded;
+  const cur=r[0]==="rejsetype"?"rejsetyper":r[0]==="samtale"?"beskeder":r[0]==="gruppe"?"grupper":r[0]==="dest"?"destinationer":r[0]==="medlem"?"profil":r[0]==="post"?"":r[0];
+  const nav=[["strom","Strøm"],["forum","Forum"],["rejsetyper","Rejsetyper"],["rejsekammerater","Rejsekammerater"],["grupper","Grupper"],["destinationer","Destinationer"]];
+  const ic=(n2)=>svg(n2);
+  $("#topbar").innerHTML=`<a class="logo" href="#strom"><i aria-hidden="true">F</i>Flokka</a><nav class="tnav" aria-label="Hovednavigation">${nav.map(([h,l])=>`<a href="#${h}" ${cur===h?'aria-current="page"':""}>${l}</a>`).join("")}</nav>
+  <form class="search" id="sform" role="search"><label class="sr" for="q">Søg</label><input id="q" type="search" placeholder="Søg i forum og destinationer" value="${esc(S.q)}"><button type="submit" class="sr">Søg</button></form>
+  <button type="button" class="ico tsb" data-act="tsearch" aria-label="Søg">${ic("search")}</button>
+  ${member?`<a class="ico" href="#notifikationer" aria-label="Notifikationer${n.unseen?`, ${n.unseen} nye`:""}">${ic("bell")}${n.unseen?`<span class="badge">${n.unseen}</span>`:""}</a><a class="ico" href="#beskeder" aria-label="Beskeder${msgU?`, ${msgU} nye`:""}">${ic("msg")}${msgU?`<span class="badge">${msgU}</span>`:""}</a>`:""}
+  ${member?`<button class="coral desk" data-act="new" data-type="">Opret</button>`:""}
+  ${member?`<details class="umenu"><summary aria-label="Menu for ${esc(m.name)}">${avatar(S.uid,m.name)}</summary><div class="pop"><div class="mob">${nav.map(([h,l])=>`<a href="#${h}">${l}</a>`).join("")}<hr></div><a href="#profil">Min profil</a><a href="#rejser">Mine rejser</a><a href="#gemte">Gemte</a><a href="#plus">Flokka Plus${isPlus()?' <span class="chip sun">Plus</span>':""}</a>${S.isMod?'<a href="#moderation">Moderation</a>':""}<hr><a href="#om">Om Flokka</a>${window.flokkaLogout?'<a href="#" data-act="logout">Log ud</a>':""}</div></details>`:`<a class="btn" href="#profil">Opret profil</a><details class="umenu mobonly"><summary class="ico" aria-label="Menu">${ic("menu")}</summary><div class="pop"><div class="mob">${nav.map(([h,l])=>`<a href="#${h}">${l}</a>`).join("")}<hr></div><a href="#plus">Flokka Plus</a><a href="#om">Om Flokka</a>${window.flokkaLogout?'<a href="#" data-act="logout">Log ud</a>':""}</div></details>`}`;
+  const sf=$("#sform");if(sf)sf.onsubmit=e=>{e.preventDefault();S.q=$("#q").value.trim();S.limit=12;document.querySelector(".top").classList.remove("s-open");location.hash==="#forum"?schedule():location.hash="forum"};
+  $("#side").innerHTML="";
+  const bn=[["strom","Strøm","strom"],["forum","Forum","forum"],["opret","Opret","plus"],["rejsekammerater","Kammerater","kam"],["beskeder","Beskeder","msg"]];
+  $("#bottom").innerHTML=bn.map(([h,l,i])=>`<a href="#${h}" ${cur===h?'aria-current="page"':""} class="${h==="opret"?"plus":""}" ${h==="rejsekammerater"?'aria-label="Rejsekammerater"':""}>${h==="opret"?`<span>${svg(i)}</span>`:svg(i)}${l}${h==="beskeder"&&msgU?`<span class="badge" style="position:absolute;top:4px;right:16%">${msgU}</span>`:""}</a>`).join("");
+  $("#foot").innerHTML=`<a href="#om">Om, retningslinjer og privatliv</a> · <a href="#rejser">Mine rejser</a> · Prototype${S.canWrite===false?" · Læseadgang":""}`;
+}
+function render(){
+  const ae=document.activeElement;
+  if(ae&&ae!==document.body&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&$("#hoved").contains(ae)&&!$("#modal").firstChild){dirty=true;return}
+  dirty=false;
+  const r=route();renderShell(r);
+  let h="",aside="";
+  if(S.offline){$("#hoved").innerHTML=`<h1>Flokka</h1><div class="banner">Log ind for at se fællesskabet.</div>`;return}
+  const [v,a]=r;
+  if(v==="strom"){h=vHome();aside=vAsideHome()}
+  else if(v==="forum")h=vForum(a);
+  else if(v==="destinationer")h=vDests();
+  else if(v==="dest")h=vDest(a);
+  else if(v==="post")h=postDetail(a);
+  else if(v==="opret")h=vCreate();
+  else if(v==="rejsekammerater")h=vComp();
+  else if(v==="rejser")h=vTrips();
+  else if(v==="medlem")h=vMember(a);
+  else if(v==="medlemmer")h=vNotFound();
+  else if(v==="profil")h=vProfile();
+  else if(v==="gemte")h=vSaved();
+  else if(v==="beskeder"||v==="samtale")h=vMsgs(v==="samtale"?a:"");
+  else if(v==="grupper")h=vGroups();
+  else if(v==="gruppe")h=vGroup(a);
+  else if(v==="notifikationer")h=vNotifs();
+  else if(v==="moderation")h=vMod();
+  else if(v==="om")h=vAbout()+whyTable();
+  else if(v==="plus")h=vPlus();
+  else if(v==="rejsetyper")h=vForms();
+  else if(v==="rejsetype")h=vForm(a);
+  else h=vNotFound();
+  const slow=S.slow&&!S.loaded.posts?`<p class="banner">Data kan ikke nås lige nu. Vi forsøger stadig.</p>`:"";
+  const ro=S.canWrite===false?`<p class="banner info">Du har læseadgang. Bed ejeren om skriveadgang for at bidrage.</p>`:"";
+  $("#hoved").innerHTML=ro+slow+h;
+  $("#aside").innerHTML=aside;$("#aside").style.display=aside?"":"none";document.querySelector(".shell").classList.toggle("solo",!aside);
+  if(v==="opret"&&C&&C.type==="sporgsmal"&&C.step===2)updateSimilar();
+  if(v==="opret"&&C&&C.type==="rute")updNs();
+  if(v==="samtale"||v==="beskeder"||v==="gruppe"){const el=$("#msgs");if(el)el.scrollTop=el.scrollHeight}
+  if(v==="samtale"||v==="beskeder")markRead(a);
+  if(v==="gruppe"&&S.gtab==="chat")markReadG(a);
+  if(C&&C.errors&&v==="opret"&&!C.focused){C.focused=true;const e=$("#esum");if(e)e.focus()}
+}
+let raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})}
+let lastRoute="";
+window.addEventListener("hashchange",()=>{const r=route();const k=r[0]+"-"+r[1];if(r[0]==="opret"&&!C)C=newC("");if(r[0]!=="opret"&&C&&!C.editing&&!C.type)C=null;
+  if(k!==lastRoute){S.limit=12;if(r[0]==="dest")S.dtab="overblik";if(r[0]!=="forum")S.q=S.q;window.scrollTo(0,0);setTimeout(()=>{const m=$("#hoved");if(m)m.focus({preventScroll:true})},0)}lastRoute=k;render()});
+function markRead(cid){if(!cid||!S.me||!S.me.onboarded)return;const r=S.requests.find(x=>x.id===cid);if(!r)return;if(unreadOf(r)){const rd={...(S.me.read||{}),[cid]:Date.now()};saveMe({read:rd}).catch(()=>{})}}
+function updateSimilar(){const el=$("#similar");if(!el||!C)return;const toks=norm(C.title).split(/\s+/).filter(w=>w.length>3);if(toks.length<2){el.innerHTML="";return}
+  const l=visPosts().filter(p=>p.type==="sporgsmal"&&toks.filter(t=>norm(p.title+" "+p.body).includes(t)).length>=2).slice(0,3);
+  el.innerHTML=l.length?`<div class="banner info"><b>Lignende spørgsmål findes allerede</b><br>${l.map(p=>`<a href="#post-${esc(p.id)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join("<br>")}<br><span class="small">Du kan stadig fortsætte med dit eget.</span></div>`:""}
+function updNs(){const el=$("#nsum");if(!el||!C)return;const n=C.stops.reduce((a,s)=>a+(+s.nights||0),0);el.textContent=n?`Stop summerer til ${n} nætter${C.days&&Math.abs(n-C.days)>1?`, varigheden er ${C.days} dage`:""}`:""}
+
+/* ---------- handlinger ---------- */
+const A={
+  tsearch(){const t=document.querySelector(".top");t.classList.toggle("s-open");if(t.classList.contains("s-open"))setTimeout(()=>{const q=document.getElementById("q");q&&q.focus()},30)},
+  logout(){if(window.flokkaLogout)window.flokkaLogout()},
+  pickfile(b){const i=document.getElementById(b.dataset.for);if(i)i.click()},
+  async rmavatar(){if(!S.me||!S.me.avatar)return;const id=S.me.avatar;try{await saveMe({avatar:""});if(assets)assets.delete(id).catch(()=>{});toast("Profilbillede fjernet")}catch(e){toast("Kunne ikke fjerne billedet.")}},
+  async rmgal(b){const id=b.dataset.id;try{await saveMe({gallery:(S.me.gallery||[]).filter(x=>x!==id)});if(assets)assets.delete(id).catch(()=>{});toast("Billedet er fjernet")}catch(e){toast("Kunne ikke fjerne billedet.")}},
+  zoom(b){dialog({title:"Billede",ok:"Luk",cancel:"",html:`<img src="${BLOB}${esc(b.dataset.id)}" alt="Billede fra galleriet" style="max-width:100%;max-height:70vh;border-radius:12px;display:block;margin:0 auto">`})},
+  async setplan(b){if(!await needMember())return;try{await savePrefs({plan:b.dataset.v==="plus"?"plus":"free"});toast(b.dataset.v==="plus"?"Du er nu Plus-medlem (test)":"Du er nu Normalt medlem")}catch(e){toast("Kunne ikke skifte medlemskab.")}},
+  async new(b){if(!await needMember())return;C=newC(b.dataset.type,b.dataset.dest);if(b.dataset.form){C.form=b.dataset.form;if(C.type==="rejsefaelle")C.style=b.dataset.form}location.hash="opret";schedule()},
+  async onboard(){await needMember();schedule()},
+  more(){S.limit+=12;schedule()},
+  tab(b){S.tab=b.dataset.v;S.limit=12;schedule()},
+  fform(b){S.f.form=b.dataset.v;S.f.type="";S.f.dest="";S.q="";S.limit=12;location.hash="forum";schedule()},
+  ftype(b){S.f.type=b.dataset.v;S.limit=12;schedule()},
+  dtab(b){S.dtab=b.dataset.v;S.limit=12;schedule()},
+  async save(b){if(!await needMember())return;await toggleSave(b.dataset.id)},
+  async help(b){await toggleHelpful(b.dataset.k)},
+  async share(b){const url=location.href.split("#")[0]+"#post-"+b.dataset.id;try{await navigator.clipboard.writeText(url);toast("Link kopieret")}catch(e){await dialog({title:"Del link",html:`<div class="field"><label for="sl">Kopiér linket</label><input id="sl" readonly value="${esc(url)}" onfocus="this.select()"></div>`,ok:"Luk",cancel:""})}},
+  async dlist(b){if(!await needMember())return;const k=b.dataset.k,id=b.dataset.id,l=(S.me[k]||[]).slice();const i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);try{await saveMe({[k]:l})}catch(e){toast("Kunne ikke gemme. Prøv igen.")}},
+  async pickadd(b){const k=b.dataset.k,inp=$("#pk-"+k),d=findDest(inp.value);if(!d){toast("Vi kunne ikke finde det land. Vælg fra listen.");return}if(!await needMember())return;const l=(S.me[k]||[]).slice();if(!l.includes(d.code))l.push(d.code);inp.value="";try{await saveMe({[k]:l})}catch(e){toast("Kunne ikke gemme.")}},
+  async fmem(b){if(!await needMember())return;const l=(S.me.followMembers||[]).slice(),i=l.indexOf(b.dataset.id);if(i>=0)l.splice(i,1);else l.push(b.dataset.id);await saveMe({followMembers:l})},
+  async block(b){if(!await needMember())return;const id=b.dataset.id,l=(S.me.blocked||[]).slice(),i=l.indexOf(id);if(i<0){if(!await confirmDlg("Blokér medlem","Du ser ikke længere dette medlems indhold, og I kan ikke kontakte hinanden. Offentligt indhold kan stadig være synligt for andre og for gæster.","Blokér",true))return;l.push(id)}else l.splice(i,1);await saveMe({blocked:l});toast(i<0?"Medlemmet er blokeret":"Blokeringen er fjernet");if(location.hash.startsWith("#samtale"))location.hash="beskeder"},
+  async report(b){if(!await needMember())return;const v=await dialog({title:"Rapportér",ok:"Send rapport",html:`<p class="small muted">Anmelderens identitet vises ikke for den anmeldte.</p><div class="field"><label for="rr">Årsag</label><select id="rr">${REASONS.map(r=>`<option>${r}</option>`).join("")}</select></div><div class="field"><label for="rn">Note (valgfrit)</label><textarea id="rn" maxlength="500"></textarea></div>`,get:f=>({reason:f.querySelector("#rr").value,note:f.querySelector("#rn").value.trim()})});if(!v)return;try{await db.collection("reports").add({type:b.dataset.t,target:b.dataset.id,reason:v.reason,note:v.note,by:S.uid,at:Date.now(),status:"open"});toast("Tak. Din rapport er modtaget.")}catch(e){toast("Rapporten kunne ikke sendes. Prøv igen.")}},
+  async contact(b){if(!await needMember())return;const to=b.dataset.id;if(to===S.uid){toast("Det er dig selv");return}
+    const tm=S.members[to];if(!tm||!tm.onboarded){toast("Medlemmet kan ikke kontaktes");return}
+    if(blocked(to)||(tm.blocked||[]).includes(S.uid)){toast("Kontakt er ikke mulig med dette medlem.");return}
+    const ex=S.requests.find(r=>((r.from===S.uid&&r.to===to)||(r.from===to&&r.to===S.uid))&&r.status!=="declined");if(ex){toast(ex.status==="accepted"?"I har allerede en samtale":"Der ligger allerede en anmodning");location.hash=ex.status==="accepted"?"samtale-"+ex.id:"beskeder";return}
+    if(S.requests.filter(r=>r.from===S.uid&&Date.now()-r.at<864e5).length>=5){toast("Du har sendt fem anmodninger det seneste døgn. Prøv igen i morgen.");return}
+    const v=await dialog({title:"Skriv til "+nameOf(to),ok:"Send anmodning",html:`<div class="field"><label for="cm">Kort besked</label><p class="hint">Præsentér dig selv, og sig hvorfor du skriver. ${esc(nameOf(to))} skal acceptere, før I kan skrive sammen.</p><textarea id="cm" maxlength="300"></textarea></div>`,get:f=>{const t=f.querySelector("#cm").value.trim();return t.length<5?{error:"Skriv mindst fem tegn."}:{msg:t}}});if(!v)return;
+    try{await db.collection("requests").add({from:S.uid,to,msg:v.msg,post:b.dataset.post||"",status:"pending",at:Date.now()});toast("Anmodning sendt")}catch(e){toast("Anmodningen kunne ikke sendes. Prøv igen.")}},
+  async racc(b){const r=S.requests.find(x=>x.id===b.dataset.id);if(!r||r.to!==S.uid)return;try{await db.doc("requests/"+r.id).update({status:"accepted",at2:Date.now()});location.hash="samtale-"+r.id}catch(e){toast("Kunne ikke acceptere. Prøv igen.")}},
+  async rdec(b){try{await db.doc("requests/"+b.dataset.id).update({status:"declined"});toast("Anmodningen er afvist")}catch(e){toast("Kunne ikke afvise.")}},
+  async allread(){await saveMe({seenAt:Date.now()})},
+  async delc(b){if(!await confirmDlg("Slet kommentar","Kommentaren fjernes for alle.","Slet",true))return;try{await db.doc("comments/"+b.dataset.id).delete();toast("Slettet")}catch(e){toast("Kunne ikke slette.")}},
+  async accept(b){const p=postById(route()[1]);if(!p||p.by!==S.uid)return;const id=b.dataset.id;try{await enqueue("post"+p.id,()=>db.doc("posts/"+p.id).update({acceptedId:p.acceptedId===id?"":id,acceptedAt:Date.now()}))}catch(e){toast("Kunne ikke gemme.")}},
+  reply(b){const id=b.dataset.id,box=$("#rf-"+id);if(box.firstChild){box.innerHTML="";return}box.innerHTML=`<form class="rform" data-parent="${esc(id)}" style="margin-top:8px" novalidate><label class="sr" for="rb-${esc(id)}">Dit svar</label><textarea id="rb-${esc(id)}" style="min-height:70px" maxlength="2000"></textarea><div class="row" style="margin-top:6px"><button type="submit">Send svar</button></div></form>`;box.querySelector("textarea").focus()},
+  async edit(b){const p=postById(b.dataset.id);if(!p||p.by!==S.uid)return;C={...newC(p.type),id:p.id,step:2,editing:true,title:p.title,body:p.body||"",dests:(p.dests||[]).slice(),lang:p.lang||"da",topic:p.topic||"andet",form:p.form||"",orig:p};
+    if(p.tip)C.month=p.tip.month||"";if(p.route){C.days=p.route.days;C.transport=p.route.transport||"";C.stops=p.route.stops.map(s=>({place:s.place,nights:s.nights,notes:s.notes||""}));if(p.route.budget){C.bAmt=p.route.budget.amount;C.bCur=p.route.budget.cur;C.bUnit=p.route.budget.unit}}
+    if(p.cp)Object.assign(C,{from:p.cp.from,to:p.cp.to,flex:p.cp.flex,purpose:p.cp.purpose,style:p.cp.style||"",age:p.cp.age||""});location.hash="opret";schedule()},
+  async delp(b){const p=postById(b.dataset.id);if(!p||p.by!==S.uid)return;if(!await confirmDlg("Slet opslag","Opslaget og dets svar slettes for alle. Det kan ikke fortrydes.","Slet opslag",true))return;try{for(const c of S.comments.filter(c=>c.post===p.id))await db.doc("comments/"+c.id).delete();await db.doc("posts/"+p.id).delete();toast("Opslaget er slettet");location.hash="strom"}catch(e){toast("Kunne ikke slette helt. Prøv igen.")}},
+  async close(b){await db.doc("posts/"+b.dataset.id).update({status:"closed"});toast("Opslaget er lukket")},
+  async reopen(b){await db.doc("posts/"+b.dataset.id).update({status:"published"});toast("Opslaget er åbnet igen")},
+  async extend(b){const p=postById(b.dataset.id);const v=await dialog({title:"Forlæng opslag",ok:"Gem",html:`<div class="field"><label for="xd">Ny slutdato</label><input type="date" id="xd" value="${esc(p.cp.to)}" min="${today()}"></div>`,get:f=>{const d=f.querySelector("#xd").value;return d&&d>=today()&&d>=p.cp.from?{d}:{error:"Vælg en dato, der ikke ligger før i dag eller før startdatoen."}}});if(!v)return;await db.doc("posts/"+p.id).update({status:"published",cp:{...p.cp,to:v.d}});toast("Opslaget er forlænget")},
+  /* rejser */
+  async tnew(){if(!await needMember())return;const v=await tripDialog(null);if(!v)return;try{await saveTrip({...v,id:"t"+Date.now().toString(36)});toast("Rejsen er gemt")}catch(e){toast("Kunne ikke gemme rejsen.")}},
+  async tedit(b){const t=myTrips().find(x=>x.id===b.dataset.id);if(!t)return;const v=await tripDialog(t);if(!v)return;try{await saveTrip({...v,id:t.id});toast("Rejsen er opdateret")}catch(e){toast("Kunne ikke gemme rejsen.")}},
+  async tdel(b){const t=myTrips().find(x=>x.id===b.dataset.id);if(!t)return;if(!await confirmDlg("Slet rejse","Rejsen fjernes fra din oversigt og fra matching.","Slet rejse",true))return;try{await saveTrip(t,true);toast("Rejsen er slettet")}catch(e){toast("Kunne ikke slette.")}},
+  async tkam(b){const t=myTrips().find(x=>x.id===b.dataset.id);if(!t)return;C={...newC("rejsefaelle",t.dests[0]),dests:t.dests.slice(),from:t.from,to:t.to,title:"Søger rejsekammerat til "+t.dests.map(dname).join(" og ")};location.hash="opret";schedule()},
+  /* grupper */
+  gtab(b){S.gtab=b.dataset.v;schedule()},
+  async gnew(b){if(!await needMember())return;const cs=contacts(),pre=b&&b.dataset?b.dataset.with:"";
+    const v=await dialog({title:"Ny gruppe",ok:"Opret gruppe",html:`<div class="field"><label for="gn">Gruppens navn</label><input id="gn" maxlength="60" placeholder="Fx Hostel-holdet i Hanoi"></div><div class="field"><label for="gd">Beskrivelse (valgfrit)</label><input id="gd" maxlength="200"></div><div class="field"><label for="gk">Hvem må være med?</label><select id="gk"><option value="closed">Kun inviterede (lukket)</option><option value="open">Alle medlemmer kan blive med (åben)</option></select></div><div class="field"><label for="gdest">Sted (valgfrit)</label><input id="gdest" data-dl="1" autocomplete="off" role="combobox" aria-autocomplete="list"></div><fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:4px">Inviter fra dine kontakter</legend>${cs.length?cs.map(id=>`<div class="row nw" style="margin-bottom:6px"><input type="checkbox" id="gi-${esc(id)}" data-inv="${esc(id)}" ${id===pre?"checked":""}><label for="gi-${esc(id)}" style="font-weight:400;margin:0">${esc(nameOf(id))}</label></div>`).join(""):'<p class="small muted">Du kan kun invitere folk, du har en accepteret samtale med. Find dem under Rejsekammerater, og send en kontaktanmodning.</p>'}</fieldset>`,
+      get:f=>{const name=f.querySelector("#gn").value.trim();if(name.length<3)return{error:"Giv gruppen et navn på mindst tre tegn."};const dv=f.querySelector("#gdest").value.trim();let dest="";if(dv){const d=findDest(dv);if(!d)return{error:"Vi kunne ikke finde stedet. Vælg fra listen, eller lad feltet stå tomt."};dest=d.code}
+        return{name,desc:f.querySelector("#gd").value.trim(),kind:f.querySelector("#gk").value,dest,inv:[...f.querySelectorAll("[data-inv]")].filter(x=>x.checked).map(x=>x.dataset.inv)}}});
+    if(!v)return;try{const id=db.collection("groups").doc().id;await db.doc("groups/"+id).set({name:v.name,desc:v.desc,kind:v.kind,dest:v.dest,by:S.uid,at:Date.now()});await db.doc("groupMembers/"+gKey(id,S.uid)).set({g:id,u:S.uid,status:"member",at:Date.now()});for(const u of v.inv)await db.doc("groupMembers/"+gKey(id,u)).set({g:id,u,status:"invited",at:Date.now()});S.gtab="chat";toast("Gruppen er oprettet");location.hash="gruppe-"+id}catch(e){toast("Gruppen kunne ikke oprettes. Prøv igen.")}},
+  async gjoin(b){if(!await needMember())return;try{await db.doc("groupMembers/"+gKey(b.dataset.id,S.uid)).set({g:b.dataset.id,u:S.uid,status:"member",at:Date.now()});toast("Du er med i gruppen")}catch(e){toast("Kunne ikke blive medlem.")}},
+  async gacc(b){try{await db.doc("groupMembers/"+gKey(b.dataset.id,S.uid)).update({status:"member"});toast("Du er med i gruppen");location.hash="gruppe-"+b.dataset.id}catch(e){toast("Kunne ikke acceptere.")}},
+  async gdec(b){try{await db.doc("groupMembers/"+gKey(b.dataset.id,S.uid)).delete();toast("Invitationen er afvist");location.hash="grupper"}catch(e){toast("Kunne ikke afvise.")}},
+  async gleave(b){if(!await confirmDlg("Forlad gruppen","Du kan ikke se gruppens chat og træf, før du bliver inviteret igen.","Forlad gruppen",true))return;try{await db.doc("groupMembers/"+gKey(b.dataset.id,S.uid)).delete();location.hash="grupper"}catch(e){toast("Kunne ikke forlade gruppen.")}},
+  async gdelete(b){const id=b.dataset.id,g=S.groups.find(x=>x.id===id);if(!g||g.by!==S.uid)return;if(!await confirmDlg("Slet gruppen","Gruppen, dens beskeder og træf slettes for alle. Det kan ikke fortrydes.","Slet gruppen",true))return;try{for(const m of S.gmsg.filter(x=>x.g===id))await db.doc("groupMessages/"+m.id).delete();for(const e of S.gev.filter(x=>x.g===id)){for(const r of S.grsvp.filter(x=>x.e===e.id))await db.doc("groupRsvp/"+r.id).delete();await db.doc("groupEvents/"+e.id).delete()}for(const x of S.gm.filter(x=>x.g===id))await db.doc("groupMembers/"+x.id).delete();await db.doc("groups/"+id).delete();toast("Gruppen er slettet");location.hash="grupper"}catch(e){toast("Sletningen blev ikke gennemført. Prøv igen.")}},
+  async ginv(b){const id=b.dataset.id;const cand=contacts().filter(u=>!S.gm.some(x=>x.g===id&&x.u===u));
+    if(!cand.length){await dialog({title:"Inviter til gruppen",ok:"OK",cancel:"",html:`<p>Du kan kun invitere folk, du har en accepteret samtale med, og som ikke allerede er med. Find flere under <a href="#rejsekammerater">Rejsekammerater</a>.</p>`});return}
+    const v=await dialog({title:"Inviter til gruppen",ok:"Send invitation",html:`<fieldset style="border:0;padding:0;margin:0"><legend class="sr">Vælg kontakter</legend>${cand.map(u=>`<div class="row nw" style="margin-bottom:8px"><input type="checkbox" id="iv-${esc(u)}" data-inv="${esc(u)}"><label for="iv-${esc(u)}" style="font-weight:400;margin:0">${esc(nameOf(u))}</label></div>`).join("")}</fieldset>`,get:f=>{const l=[...f.querySelectorAll("[data-inv]")].filter(x=>x.checked).map(x=>x.dataset.inv);return l.length?{l}:{error:"Vælg mindst én."}}});
+    if(!v)return;try{for(const u of v.l)await db.doc("groupMembers/"+gKey(id,u)).set({g:id,u,status:"invited",at:Date.now()});toast("Invitation sendt")}catch(e){toast("Kunne ikke sende invitationen.")}},
+  async gev(){const gid=route()[1];const v=await dialog({title:"Nyt træf",ok:"Opret træf",html:`<div class="field"><label for="et">Hvad skal I?</label><input id="et" maxlength="80" placeholder="Fx fælles middag"></div><div class="row"><div class="grow"><label for="ed">Dato</label><input type="date" id="ed" min="${today()}"></div><div class="grow"><label for="eti">Tid (valgfrit)</label><input type="time" id="eti"></div></div><div class="field" style="margin-top:12px"><label for="ep">Sted (valgfrit)</label><input id="ep" maxlength="100"></div><div class="field"><label for="en">Note (valgfrit)</label><input id="en" maxlength="200"></div>`,get:f=>{const title=f.querySelector("#et").value.trim(),date=f.querySelector("#ed").value;if(title.length<3)return{error:"Skriv en titel på mindst tre tegn."};if(!date||date<today())return{error:"Vælg en dato fra i dag eller senere."};return{title,date,time:f.querySelector("#eti").value,place:f.querySelector("#ep").value.trim(),note:f.querySelector("#en").value.trim()}}});if(!v)return;try{await db.collection("groupEvents").add({g:gid,by:S.uid,at:Date.now(),...v});toast("Træffet er oprettet")}catch(e){toast("Kunne ikke oprette træffet.")}},
+  async grsvp(b){const id=b.dataset.id,key=id+"__"+S.uid,ex=S.grsvp.some(r=>r.id===key);try{if(ex)await db.doc("groupRsvp/"+key).delete();else await db.doc("groupRsvp/"+key).set({e:id,u:S.uid,at:Date.now()})}catch(e){toast("Kunne ikke gemme tilmeldingen.")}},
+  async gevdel(b){if(!await confirmDlg("Slet træf","Træffet og tilmeldinger slettes.","Slet træf",true))return;try{for(const r of S.grsvp.filter(x=>x.e===b.dataset.id))await db.doc("groupRsvp/"+r.id).delete();await db.doc("groupEvents/"+b.dataset.id).delete()}catch(e){toast("Kunne ikke slette.")}},
+  /* moderation */
+
+  async mhide(b){const r=S.reports.find(x=>x.id===b.dataset.id);if(!r)return;const col=r.type==="post"?"posts":"comments";try{await db.doc(col+"/"+r.target).update({status:"hidden"});await db.doc("reports/"+r.id).update({status:"hidden",actor:S.uid});await db.collection("modlog").add({at:Date.now(),by:S.uid,action:"Skjulte "+(r.type==="post"?"opslag":"kommentar")+" ("+r.reason+")"});toast("Indholdet er skjult")}catch(e){toast("Kunne ikke udføre handlingen.")}},
+  async mdis(b){await db.doc("reports/"+b.dataset.id).update({status:"dismissed",actor:S.uid});await db.collection("modlog").add({at:Date.now(),by:S.uid,action:"Afviste en rapport"})},
+  async mrest(b){const r=S.reports.find(x=>x.id===b.dataset.id);const col=r.type==="post"?"posts":"comments";await db.doc(col+"/"+r.target).update({status:"published"});await db.doc("reports/"+r.id).update({status:"dismissed"});await db.collection("modlog").add({at:Date.now(),by:S.uid,action:"Gendannede indhold"})},
+  /* opret */
+  ctype(b){C.type=b.dataset.type;C.step=2;saveDraft();schedule()},
+  draft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY()));if(d&&d.type){C={...newC(d.type),...d,errors:null};schedule()}}catch(e){}},
+  cancelc(){try{localStorage.removeItem(DRAFT_KEY())}catch(e){}C=null;location.hash="strom"},
+  cback(){C.step=2;C.errors=null;schedule()},
+  dadd(){const i=$("#destIn"),d=findDest(i.value);if(!d){$("#dhint").textContent="Vi kunne ikke finde det. Vælg fra listen.";return}if(!C.dests.includes(d.code))C.dests.push(d.code);dsave();schedule()},
+  ddel(b){C.dests=C.dests.filter(c=>c!==b.dataset.id);dsave();schedule()},
+  sadd(){C.stops.push({place:"",nights:"",notes:""});dsave();schedule()},
+  sdel(b){C.stops.splice(+b.dataset.i,1);dsave();schedule()},
+  sup(b){const i=+b.dataset.i;if(i>0){[C.stops[i-1],C.stops[i]]=[C.stops[i],C.stops[i-1]];dsave();schedule()}},
+  sdn(b){const i=+b.dataset.i;if(i<C.stops.length-1){[C.stops[i+1],C.stops[i]]=[C.stops[i],C.stops[i+1]];dsave();schedule()}},
+  gofield(b){const el=document.getElementById(b.dataset.f)||document.getElementById("destIn");if(el)el.focus()},
+  async publish(b){
+    if(!await needMember())return;
+    const p=buildPost();
+    try{
+      if(C.editing){const o=C.orig;await enqueue("post"+p.id,()=>db.doc("posts/"+p.id).set({...o,...p,at:o.at,by:o.by,status:o.status,acceptedId:o.acceptedId||"",edited:true,editedAt:Date.now()}))}
+      else await enqueue("post"+p.id,()=>db.doc("posts/"+p.id).set({...p,acceptedId:""}));
+      try{localStorage.removeItem(DRAFT_KEY())}catch(e){}
+      const id=p.id;C=null;toast("Offentliggjort");location.hash="post-"+id;
+    }catch(e){toast("Offentliggørelsen mislykkedes. Din tekst er bevaret. Prøv igen.")}
+  },
+  async export(){const mine={profil:S.me,rejser:myTrips(),opslag:S.posts.filter(p=>p.by===S.uid),kommentarer:S.comments.filter(c=>c.by===S.uid),gemte:Object.keys(S.prefs.bookmarks||{})};const t=JSON.stringify(mine,null,2);$("#exp").innerHTML=`<div class="field" style="margin-top:12px"><label for="exj">Dine data (JSON)</label><textarea id="exj" readonly style="min-height:160px;font-family:monospace;font-size:13px">${esc(t)}</textarea></div><button class="sec" data-act="copyexp">Kopiér</button>`;},
+  async copyexp(){try{await navigator.clipboard.writeText($("#exj").value);toast("Kopieret")}catch(e){$("#exj").select();toast("Markér og kopiér manuelt")}},
+  async delacc(){if(!await confirmDlg("Slet konto","Din profil, dine opslag, kommentarer og dine gemte slettes. Det kan ikke fortrydes.","Slet min konto",true))return;try{for(const c of S.comments.filter(c=>c.by===S.uid))await db.doc("comments/"+c.id).delete();for(const p of S.posts.filter(p=>p.by===S.uid)){for(const c of S.comments.filter(c=>c.post===p.id))await db.doc("comments/"+c.id).delete();await db.doc("posts/"+p.id).delete()}await db.doc("reactions/"+S.uid).delete();await db.doc("data/users/"+S.uid+"/prefs").delete();await db.doc("members/"+S.uid).delete();toast("Din konto er slettet");if(window.flokkaDelete){await window.flokkaDelete();return}location.hash="strom"}catch(e){toast("Sletningen blev ikke gennemført. Prøv igen.")}}
+};
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-skip]");if(s){e.preventDefault();$("#hoved").focus();return}
+  const b=e.target.closest("[data-act]");if(!b)return;const f=A[b.dataset.act];if(!f)return;
+  e.preventDefault();
+  busy(b,()=>f(b));
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.f&&C){C[t.dataset.f]=t.type==="checkbox"?t.checked:t.value;dsave();if(t.dataset.f==="title"&&C.type==="sporgsmal")updateSimilar();if(t.dataset.f==="days")updNs()}
+  else if(t.dataset.stop!==undefined&&C){C.stops[+t.dataset.stop][t.dataset.sf]=t.value;dsave();updNs()}
+  else if(t.dataset.dq!==undefined){S.dq=t.value;clearTimeout(A._t);A._t=setTimeout(()=>{renderPartial()},200)}
+});
+function renderPartial(){const i0=$("#dq");const pos=i0?i0.selectionStart:0;document.activeElement.blur();render();const i=$("#dq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.fs){S.f[t.dataset.fs]=t.value;S.limit=12;dirty=false;t.blur();render()}
+  else if(t.dataset.cf){S.cf=S.cf||{};S.cf[t.dataset.cf]=t.value;t.blur();render()}
+  else if(t.hasAttribute("data-csort")){S.csort=t.value;t.blur();render()}
+  else if(t.id==="destIn"&&C){const d=findDest(t.value);if(d&&C.dests.indexOf(d.code)<0){C.dests.push(d.code);dsave();t.value="";dirty=false;t.blur();render()}}
+  else if(t.dataset.pick){const d=findDest(t.value);if(d){const bt=document.querySelector(`[data-act=pickadd][data-k=${t.dataset.pick}]`);if(bt)busy(bt,()=>A.pickadd({dataset:{k:t.dataset.pick}}))}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="destIn"){e.preventDefault();A.dadd()}});
+document.addEventListener("focusout",()=>{setTimeout(()=>{const ae=document.activeElement;if(dirty&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))schedule()},50)});
+document.addEventListener("submit",async e=>{
+  const f=e.target;e.preventDefault();const btn=f.querySelector("[type=submit]");
+  if(f.id==="cform"||f.classList.contains("rform")){
+    const ta=f.querySelector("textarea"),body=ta.value.trim();const er=f.querySelector("#cerr");
+    if(body.length<5){if(er)er.hidden=false;ta.focus();return}
+    if(!await needMember())return;
+    const pid=f.dataset.post||route()[1];
+    busy(btn,async()=>{try{await db.collection("comments").add({post:pid,by:S.uid,body,parent:f.dataset.parent||"",at:Date.now(),status:"published",lang:(postById(pid)||{}).lang||"da"});ta.value="";if(f.classList.contains("rform"))f.remove();toast("Tak for dit bidrag")}catch(x){toast("Kunne ikke sende. Din tekst er bevaret.")}});
+  }else if(f.id==="uform"){
+    const ta=$("#ub"),body=ta.value.trim(),er=$("#uerr");
+    if(body.length<3){er.hidden=false;ta.focus();return}
+    const dv=$("#ud").value.trim();let dests=[];if(dv){const d=findDest(dv);if(!d){er.hidden=false;er.textContent="Vi kunne ikke finde landet. Vælg fra listen, eller lad feltet stå tomt.";$("#ud").focus();return}dests=[d.code]}
+    if(!await needMember())return;
+    busy(btn,async()=>{try{const ref=db.collection("posts").doc();await enqueue("post"+ref.id,()=>ref.set({type:"opdatering",title:body.slice(0,80),body,dests,lang:(S.me&&S.me.lang)||"da",by:S.uid,at:Date.now(),status:"published",acceptedId:""}));ta.value="";$("#ud").value="";er.hidden=true;toast("Delt")}catch(x){toast("Kunne ikke dele. Din tekst er bevaret.")}});
+  }else if(f.id==="gmform"){
+    const i=$("#gmb"),body=i.value.trim();if(!body)return;const gid=f.dataset.g;if(!isMem(gid)){toast("Kun medlemmer kan skrive.");return}
+    if(!await gateSend())return;
+    busy(btn,async()=>{try{await db.collection("groupMessages").add({g:gid,by:S.uid,body,at:Date.now()});i.value="";i.focus()}catch(x){toast("Beskeden blev ikke sendt. Prøv igen.")}});
+  }else if(f.id==="fsearch"){S.q=$("#fq").value.trim();S.limit=12;dirty=false;document.activeElement.blur();render()}
+  else if(f.id==="mform"){
+    const i=$("#mb"),body=i.value.trim();if(!body)return;const r=S.requests.find(x=>x.id===f.dataset.conv);if(!r||blocked(other(r))||((S.members[other(r)]||{}).blocked||[]).includes(S.uid)){toast("Beskeden kan ikke sendes.");return}
+    if(!await gateSend())return;
+    busy(btn,async()=>{try{await db.collection("messages").add({conv:r.id,by:S.uid,body,at:Date.now()});i.value="";i.focus()}catch(x){toast("Beskeden blev ikke sendt. Prøv igen.")}});
+  }else if(f.id==="pform"){
+    const name=$("#pn").value.trim();if(name.length<2){toast("Navnet skal være mindst to tegn");return}
+    busy(btn,async()=>{try{await saveMe({name,bio:$("#pb").value.trim(),style:$("#ps").value,visible:$("#pv").checked,invites:$("#pi").checked});toast("Profil gemt")}catch(x){toast("Kunne ikke gemme profilen.")}});
+  }else if(f.id==="cwiz"){
+    C.errors=validate();C.focused=false;
+    if(!Object.keys(C.errors).length){C.errors=null;C.step=3;saveDraft()}
+    dirty=false;document.activeElement.blur();render();window.scrollTo(0,0);
+  }
+});
+
+/* ---------- start ---------- */
+async function init(){
+  lastRoute=route().join("-");
+  render();
+  try{user=await claude.use("user");db=await claude.use("db")}catch(e){}
+  try{assets=await claude.use("assets")}catch(e){}
+  if(!db||!user){S.offline=true;render();return}
+  S.uid=await user.id();
+  if(!S.uid){S.offline=true;render();return}
+  try{S.canWrite=await user.can("data.write")}catch(e){}
+  try{S.isMod=!!(await user.canEdit())}catch(e){}
+  try{const me=await user.me();S.authName=(me&&me.name)||""}catch(e){}
+  subscribeAll();
+  render();
+}
+init();
+
+/* ---------- forslagsliste til lande (egen, virker overalt) ---------- */
+(function(){
+  let box=null,cur=null,idx=-1,items=[],quiet=false;
+  const seg=i=>i.id==="td"?i.value.split(",").pop():i.value;
+  function hide(){if(box){box.remove();box=null}cur=null;idx=-1;items=[]}
+  function show(i){
+    cur=i;const n=norm(seg(i)).trim();
+    items=DEST.filter(d=>!n||d.keys.some(k=>k.startsWith(n))||norm(d.da).includes(n)).sort((a,b)=>a.da.localeCompare(b.da,"da")).slice(0,n?10:300);
+    if(!box){box=document.createElement("div");box.className="sug";box.setAttribute("role","listbox");document.body.appendChild(box)}
+    const r=i.getBoundingClientRect();box.style.left=r.left+"px";box.style.width=Math.max(r.width,220)+"px";
+    const below=window.innerHeight-r.bottom;box.style.maxHeight=Math.max(140,Math.min(280,below>180?below-12:r.top-12))+"px";
+    if(below>180){box.style.top=(r.bottom+4)+"px";box.style.bottom="auto"}else{box.style.bottom=(window.innerHeight-r.top+4)+"px";box.style.top="auto"}
+    idx=-1;
+    box.innerHTML=items.length?items.map((d,k)=>`<div role="option" data-k="${k}">${esc(d.da)}</div>`).join(""):'<div class="none">Intet land fundet</div>';
+  }
+  function pick(d){
+    const i=cur;if(!i||!d)return;
+    if(i.id==="td"){const p=i.value.split(",").slice(0,-1).map(x=>x.trim()).filter(Boolean);p.push(d.da);i.value=p.join(", ")}else i.value=d.da;
+    quiet=true;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));quiet=false;hide();
+  }
+  document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches("input[data-dl]"))show(t);else if(box&&!box.contains(t))hide()});
+  document.addEventListener("click",e=>{const t=e.target;if(t.matches&&t.matches("input[data-dl]")&&cur!==t)show(t)});
+  document.addEventListener("input",e=>{const t=e.target;if(!quiet&&t.matches&&t.matches("input[data-dl]"))show(t)},true);
+  document.addEventListener("mousedown",e=>{
+    if(box&&box.contains(e.target)){e.preventDefault();const o=e.target.closest("[data-k]");if(o)pick(items[+o.dataset.k])}
+    else if(box&&e.target!==cur)hide();
+  },true);
+  document.addEventListener("keydown",e=>{
+    if(!box||!cur)return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+items.length)%Math.max(items.length,1);[...box.children].forEach((c,k)=>c.classList.toggle("on",k===idx));const c=box.children[idx];if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"&&idx>=0){e.preventDefault();e.stopImmediatePropagation();pick(items[idx])}
+    else if(e.key==="Escape"){hide()}
+    else if(e.key==="Tab"){hide()}
+  },true);
+  window.addEventListener("scroll",e=>{if(box&&!box.contains(e.target)&&cur)show(cur)},true);
+  window.addEventListener("resize",hide);
+})();
+document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches("input[type=file][data-up]")){const fl=[...t.files].filter(f=>/^image\//.test(f.type));t.value="";if(!fl.length){toast("Vælg en billedfil");return}upImg(fl,t.dataset.up)}});
+document.addEventListener("click",e=>{document.querySelectorAll("details.umenu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".pop a"))d.removeAttribute("open")})});
+window.addEventListener("hashchange",()=>document.querySelectorAll("details.umenu[open]").forEach(d=>d.removeAttribute("open")));
+</script>
+</body>
+</html>
